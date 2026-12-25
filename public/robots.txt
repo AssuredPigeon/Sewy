@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /privacy
+Disallow: /terms
+Disallow: /en/privacy
+Disallow: /en/terms
+
+Sitemap: https://sewy.vercel.app/sitemap-index.xml
