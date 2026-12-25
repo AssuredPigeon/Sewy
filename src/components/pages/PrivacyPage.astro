@@ -1,0 +1,186 @@
+---
+import { AlertTriangle, ShieldCheck } from 'lucide-astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getDictionary, getLocalizedPath } from '@/i18n/utils';
+import type { Locale } from '@/i18n/types';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+
+const sections =
+  locale === 'es'
+    ? [
+        {
+          title: '1. Responsable y contacto',
+          body: [
+            'Operador del proyecto: AssuredPigeon (proyecto Sewy).',
+            'Correo de contacto para solicitudes de privacidad: [Pendiente de confirmación del titular].',
+            'Canal o servidor de soporte oficial: [Pendiente de confirmación del titular].',
+            'Fecha de entrada en vigor: [Pendiente de confirmación del titular].',
+          ],
+        },
+        {
+          title: '2. Datos que trata Sewy (comportamiento real en Gate 0A Beta)',
+          body: [
+            'Identificadores de Discord: IDs de usuario, servidor (guild), canal y rol necesarios para aislar colas, configuraciones de bienvenida/autoroles/tickets, mensajes automáticos, triggers y preferencias de traducción.',
+            'Historial musical: identificadores de usuario y pistas reproducidas almacenados en SQLite local para /recommend.',
+            'Preferencias y glosario de traducción: idioma destino, voz TTS preferida y correcciones personales añadidas explícitamente por el usuario.',
+            'Historial de traducción (opt-in): desactivado por defecto (save_history = 0). Solo se guarda si el usuario ejecuta /translate history_optin enabled:True.',
+            'Contenido de mensajes administrativos: plantillas de bienvenida, anuncios, mensajes programados y triggers configurados por moderadores del servidor.',
+          ],
+        },
+        {
+          title: '3. Procesamiento de audio y archivos temporales',
+          body: [
+            'Captura autorizada: DiscordAudioSink y TranslatorAudioSink solo procesan paquetes PCM de usuarios que activaron explícitamente /listen o /translate join. Un conjunto vacío de usuarios autorizados no captura audio de ningún miembro.',
+            'Buffers acotados en memoria: ~16 s PCM en comandos de voz y ~10 s PCM en traducción por usuario.',
+            'Archivos temporales: las grabaciones WAV y los audios TTS MP3 se escriben en archivos temporales únicos y se eliminan en bloques finally al terminar o cancelarse la operación.',
+            'Logs: las transcripciones literales de voz no se registran en logs operativos INFO/DEBUG ni en mensajes de error.',
+          ],
+        },
+        {
+          title: '4. Consentimiento, consulta y revocación',
+          body: [
+            'El guardado de historial de traducción es estrictamente opt-in (save_history = 0 por defecto).',
+            'Al ejecutar /translate history_optin enabled:False, el consentimiento se revoca en SQLite dentro de una transacción atómica (BEGIN IMMEDIATE) y se elimina el historial de traducción previo de ese usuario.',
+            'Las escrituras en curso vuelven a verificar el consentimiento antes de persistir en la base de datos.',
+            'El procedimiento de eliminación para historial musical o configuraciones de servidor está: [Pendiente de confirmación del titular].',
+          ],
+        },
+        {
+          title: '5. Proveedores externos involucrados',
+          body: [
+            'Discord API y Gateway (operación del bot y voz).',
+            'YouTube (vía yt-dlp) y Spotify Web API (búsqueda de audio y metadatos).',
+            'Whisper local en CPU (por defecto, sin envío externo). Si el operador activa WHISPER_USE_API=true, el audio se enviaría a OpenAI API (whisper-1).',
+            'Google Translate (vía deep-translator) para traducir texto en sesiones de /translate.',
+            'Microsoft Edge TTS (edge-tts) para sintetizar voz en sesiones de /translate.',
+            'Vercel (alojamiento de este sitio web estático; sin trackers ni analíticas propios en la web).',
+          ],
+        },
+        {
+          title: '6. Plazos de conservación y jurisdicción',
+          body: [
+            'Plazo de conservación del historial musical: [Pendiente de confirmación del titular].',
+            'Plazo de conservación del historial de traducción con opt-in activo: [Pendiente de confirmación del titular].',
+            'Plazo de conservación de registros de tickets, bienvenidas, mensajes automáticos y triggers: [Pendiente de confirmación del titular].',
+            'Legislación aplicable / derechos adicionales (ej. ARCO, GDPR u otros): [Pendiente de confirmación del titular].',
+          ],
+        },
+      ]
+    : [
+        {
+          title: '1. Controller & Contact',
+          body: [
+            'Project operator: AssuredPigeon (Sewy project).',
+            'Privacy contact email: [Pending owner confirmation].',
+            'Official support server or channel: [Pending owner confirmation].',
+            'Effective date: [Pending owner confirmation].',
+          ],
+        },
+        {
+          title: '2. Data Processed by Sewy (actual Gate 0A Beta behavior)',
+          body: [
+            'Discord identifiers: user, guild, channel, and role IDs needed to isolate queues, welcome/autorole/ticket settings, scheduled messages, triggers, and translation preferences.',
+            'Listening history: user IDs and played track entries stored in local SQLite for /recommend.',
+            'Translation preferences & glossary: target language, preferred TTS voice, and personal corrections explicitly added by the user.',
+            'Translation history (opt-in): disabled by default (save_history = 0). Stored only after a user runs /translate history_optin enabled:True.',
+            'Administrative message content: welcome templates, announcements, auto-messages, and keyword triggers configured by server moderators.',
+          ],
+        },
+        {
+          title: '3. Audio Processing & Temporary Files',
+          body: [
+            'Authorized capture: DiscordAudioSink and TranslatorAudioSink only buffer PCM packets from users who explicitly ran /listen or /translate join. An empty allow-list captures no one.',
+            'Bounded memory buffers: ~16 s PCM for voice commands and ~10 s PCM per user for translation.',
+            'Temporary files: WAV recordings and TTS MP3 outputs use unique temp files cleaned up in finally blocks even when cancelled.',
+            'Logs: literal voice transcripts are omitted from operational INFO/DEBUG logs and error messages.',
+          ],
+        },
+        {
+          title: '4. Consent, Access & Revocation',
+          body: [
+            'Translation history storage is strictly opt-in (save_history = 0 by default).',
+            'Running /translate history_optin enabled:False atomically revokes consent (BEGIN IMMEDIATE) and purges prior translation history for that user.',
+            'In-flight translation jobs re-check consent inside SQLite at write time.',
+            'Manual deletion workflow for music history or guild configurations: [Pending owner confirmation].',
+          ],
+        },
+        {
+          title: '5. External Service Providers',
+          body: [
+            'Discord API and Gateway (bot execution and voice sessions).',
+            'YouTube (via yt-dlp) and Spotify Web API (audio lookup and metadata).',
+            'Local CPU Whisper (default, no external audio upload). If an operator sets WHISPER_USE_API=true, audio is sent to OpenAI API (whisper-1).',
+            'Google Translate (via deep-translator) for text translation during /translate sessions.',
+            'Microsoft Edge TTS (edge-tts) for speech synthesis during /translate sessions.',
+            'Vercel (static website hosting; no first-party trackers or analytics enabled on this site).',
+          ],
+        },
+        {
+          title: '6. Retention Periods & Jurisdiction',
+          body: [
+            'Music listening history retention period: [Pending owner confirmation].',
+            'Opted-in translation history retention period: [Pending owner confirmation].',
+            'Tickets, welcome configs, auto-messages, and trigger retention period: [Pending owner confirmation].',
+            'Applicable law and regional rights (e.g., GDPR/CCPA/ARCO): [Pending owner confirmation].',
+          ],
+        },
+      ];
+---
+
+<BaseLayout
+  locale={locale}
+  title={t.meta.privacyTitle}
+  description={t.meta.privacyDesc}
+  canonicalPath={getLocalizedPath('/privacy', locale)}
+  noindex={true}
+>
+  <section class="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8">
+    <div
+      class="mb-8 flex items-start gap-3 rounded-2xl border border-[#FFAA65]/45 bg-[#FFAA65]/12 p-4 text-sm text-[#FFAA65]"
+      role="alert"
+    >
+      <AlertTriangle class="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+      <div>
+        <p class="font-bold">
+          {locale === 'es'
+            ? 'BORRADOR NO DEFINITIVO — Pendiente de revisión del titular'
+            : 'DRAFT DOCUMENT — Pending owner review'}
+        </p>
+        <p class="mt-1 text-xs leading-relaxed text-[#FFF7F0]/85">
+          {locale === 'es'
+            ? 'Este borrador está excluido de indexación (noindex). No contiene correos, plazos ni garantías legales inventadas.'
+            : 'This draft is marked noindex and excluded from the sitemap. No emails, retention periods, or legal guarantees have been fabricated.'}
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <ShieldCheck class="h-7 w-7 text-[#62EAF2]" aria-hidden="true" />
+      <h1 class="font-display text-3xl font-extrabold text-[#FFF7F0] sm:text-4xl">
+        {locale === 'es' ? 'Política de Privacidad (Borrador)' : 'Privacy Policy (Draft)'}
+      </h1>
+    </div>
+
+    <div class="mt-8 space-y-5">
+      {sections.map((section) => (
+        <article class="sewy-panel rounded-2xl p-6">
+          <h2 class="font-display text-lg font-bold text-[#FFF7F0]">{section.title}</h2>
+          <ul class="mt-3 space-y-2 text-sm leading-relaxed text-[#C9BEDB]">
+            {section.body.map((line) => (
+              <li class="flex items-start gap-2.5">
+                <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#9B6CFF]" aria-hidden="true"></span>
+                <span>{line}</span>
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
