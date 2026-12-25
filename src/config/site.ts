@@ -5,9 +5,6 @@ export const DISCORD_APP_ID = '1586113752711962767';
 export const DISCORD_INVITE_URL =
   'https://discord.com/oauth2/authorize?client_id=1586113752711962767&scope=bot%20applications.commands&permissions=3230720&integration_type=0';
 
-export const GITHUB_BOT_URL = 'https://github.com/AssuredPigeon/musicbot';
-export const GITHUB_WEB_URL = 'https://github.com/AssuredPigeon/Sewy';
-
 export const SITE_URL = resolveSiteUrl();
 export const SHOW_LEGAL_DRAFTS = isLegalDraftsEnabled();
 export const SITE_NAME = 'Sewy';

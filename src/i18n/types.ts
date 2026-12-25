@@ -137,7 +137,6 @@ export interface SiteDictionary {
     eyebrow: string;
     title: string;
     subtitle: string;
-    viewRepo: string;
   };
   dashboardPage: {
     eyebrow: string;
@@ -159,8 +158,7 @@ export interface SiteDictionary {
     code: string;
     title: string;
     subtitle: string;
-    backEs: string;
-    backEn: string;
+    backHome: string;
   };
   footer: {
     tagline: string;
@@ -173,10 +171,10 @@ export interface SiteDictionary {
     privacy: string;
     terms: string;
     changelog: string;
+    quickstart: string;
+    faq: string;
     dashboard: string;
     commands: string;
     invite: string;
-    botRepo: string;
-    webRepo: string;
   };
 }

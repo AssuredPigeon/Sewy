@@ -1,8 +1,8 @@
 ---
 import { Image } from 'astro:assets';
-import { ExternalLink, AlertTriangle } from 'lucide-astro';
+import { AlertTriangle } from 'lucide-astro';
 import avatarImg from '@/assets/sewy-avatar.png';
-import { BOT_VERSION, GITHUB_BOT_URL, GITHUB_WEB_URL, SHOW_LEGAL_DRAFTS } from '@/config/site';
+import { BOT_VERSION, SHOW_LEGAL_DRAFTS } from '@/config/site';
 import { getDictionary, getLocalizedPath } from '@/i18n/utils';
 import type { Locale } from '@/i18n/types';
 
@@ -81,7 +81,7 @@ const homeHref = getLocalizedPath('/', locale);
         </ul>
       </div>
 
-      <!-- Resources links -->
+      <!-- Resources links (no public source-code/repository links) -->
       <div>
         <h2 class="font-display text-xs font-bold tracking-wider text-[#FFF7F0] uppercase">
           {t.footer.resourcesCol}
@@ -97,24 +97,18 @@ const homeHref = getLocalizedPath('/', locale);
           </li>
           <li>
             <a
-              href={GITHUB_BOT_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-1.5 text-[#C9BEDB] transition-colors hover:text-[#62EAF2]"
+              href={`${homeHref}#quickstart`}
+              class="text-[#C9BEDB] transition-colors hover:text-[#62EAF2]"
             >
-              <span>{t.footer.botRepo}</span>
-              <ExternalLink class="h-3 w-3" aria-hidden="true" />
+              {t.footer.quickstart}
             </a>
           </li>
           <li>
             <a
-              href={GITHUB_WEB_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-1.5 text-[#C9BEDB] transition-colors hover:text-[#62EAF2]"
+              href={`${homeHref}#faq`}
+              class="text-[#C9BEDB] transition-colors hover:text-[#62EAF2]"
             >
-              <span>{t.footer.webRepo}</span>
-              <ExternalLink class="h-3 w-3" aria-hidden="true" />
+              {t.footer.faq}
             </a>
           </li>
         </ul>
@@ -123,7 +117,7 @@ const homeHref = getLocalizedPath('/', locale);
       <!-- Legal status (drafts hidden in production builds) -->
       <div>
         <h2 class="font-display text-xs font-bold tracking-wider text-[#FFF7F0] uppercase">
-          {SHOW_LEGAL_DRAFTS ? t.footer.legalCol : locale === 'es' ? 'Legal' : 'Legal'}
+          {SHOW_LEGAL_DRAFTS ? t.footer.legalCol : 'Legal'}
         </h2>
         {SHOW_LEGAL_DRAFTS ? (
           <ul class="mt-4 space-y-2.5 text-sm">
@@ -162,7 +156,7 @@ const homeHref = getLocalizedPath('/', locale);
 
     <div class="mt-10 flex flex-col items-start justify-between gap-3 border-t border-[#9B6CFF]/15 pt-6 text-xs text-[#C9BEDB]/80 sm:flex-row sm:items-center">
       <p>{t.footer.copyright}</p>
-      <p class="font-mono text-[11px] text-[#9B6CFF]">Astro · TypeScript · Tailwind CSS</p>
+      <p class="font-mono text-[11px] text-[#9B6CFF]">Sewy · Beta</p>
     </div>
   </div>
 </footer>

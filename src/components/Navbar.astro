@@ -1,8 +1,8 @@
 ---
 import { Image } from 'astro:assets';
-import { Menu, X, Globe, Sparkles } from 'lucide-astro';
+import { Menu, X, Globe, Sparkles, ChevronDown, Check } from 'lucide-astro';
 import avatarImg from '@/assets/sewy-avatar.png';
-import { getAlternateLocale, getDictionary, getLocalizedPath } from '@/i18n/utils';
+import { getDictionary, getLocalizedPath } from '@/i18n/utils';
 import type { Locale } from '@/i18n/types';
 
 interface Props {
@@ -12,26 +12,36 @@ interface Props {
 
 const { locale, currentPath } = Astro.props;
 const t = getDictionary(locale);
-const altLocale = getAlternateLocale(locale);
 const normPath = currentPath.length > 1 ? currentPath.replace(/\/+$/, '') : '/';
-const altHref = normPath === '/404' ? (altLocale === 'en' ? '/en/' : '/') : getLocalizedPath(currentPath, altLocale);
 const homeHref = getLocalizedPath('/', locale);
 const featuresHref = `${homeHref}#features`;
 const commandsHref = getLocalizedPath('/commands', locale);
 const changelogHref = getLocalizedPath('/changelog', locale);
 const inviteHref = getLocalizedPath('/invite', locale);
 
+const LANGUAGE_OPTIONS: Array<{ code: Locale; short: string; label: string }> = [
+  { code: 'es', short: 'ES', label: 'Español' },
+  { code: 'en', short: 'EN', label: 'English' },
+];
+
+const getLangHref = (target: Locale) =>
+  normPath === '/404' ? (target === 'en' ? '/en/' : '/') : getLocalizedPath(currentPath, target);
+
+const activeLangShort = locale.toUpperCase();
+
 const navItems = [
-  { href: homeHref, label: t.nav.home, active: normPath === homeHref.replace(/\/$/, '') || (locale === 'es' && normPath === '/') },
+  {
+    href: homeHref,
+    label: t.nav.home,
+    active: normPath === homeHref.replace(/\/$/, '') || (locale === 'es' && normPath === '/'),
+  },
   { href: featuresHref, label: t.nav.features, active: false },
   { href: commandsHref, label: t.nav.commands, active: normPath.endsWith('/commands') },
   { href: changelogHref, label: t.nav.updates, active: normPath.endsWith('/changelog') },
 ];
 ---
 
-<header
-  class="sticky top-0 z-50 border-b border-[#9B6CFF]/20 bg-[#100D20]/90 backdrop-blur-md"
->
+<header class="sticky top-0 z-50 border-b border-[#9B6CFF]/20 bg-[#100D20]/90 backdrop-blur-md">
   <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
     <!-- Brand -->
     <a
@@ -76,15 +86,51 @@ const navItems = [
 
     <!-- Desktop actions -->
     <div class="hidden items-center gap-2.5 lg:flex">
-      <a
-        href={altHref}
-        data-lang-switch={altLocale}
-        class="inline-flex items-center gap-1.5 rounded-lg border border-[#9B6CFF]/35 bg-[#1B1533] px-3 py-2 text-xs font-bold tracking-wide text-[#FFF7F0] transition-colors hover:border-[#62EAF2]/60 hover:text-[#62EAF2]"
-        aria-label={`${t.nav.switchLabel} — ${locale === 'es' ? 'Switch language to English' : 'Cambiar idioma a español'}`}
-      >
-        <Globe class="h-3.5 w-3.5" aria-hidden="true" />
-        <span>{t.nav.switchLabel}</span>
-      </a>
+      <!-- Language Dropdown (Desktop) -->
+      <div class="relative" data-lang-dropdown>
+        <button
+          type="button"
+          data-lang-trigger
+          class="inline-flex items-center gap-1.5 rounded-lg border border-[#9B6CFF]/35 bg-[#1B1533] px-3 py-2 text-xs font-bold tracking-wide text-[#FFF7F0] transition-colors hover:border-[#62EAF2]/60 hover:text-[#62EAF2]"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-label={`${activeLangShort} — ${locale === 'es' ? 'Seleccionar idioma' : 'Select language'}`}
+        >
+          <Globe class="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{activeLangShort}</span>
+          <ChevronDown data-lang-chevron class="h-3.5 w-3.5 transition-transform duration-150" aria-hidden="true" />
+        </button>
+
+        <div
+          data-lang-menu
+          role="menu"
+          class="hidden absolute right-0 z-50 mt-2 w-40 overflow-hidden rounded-xl border border-[#9B6CFF]/35 bg-[#1B1533] p-1 shadow-xl shadow-black/50"
+        >
+          {LANGUAGE_OPTIONS.map((opt) => {
+            const isActive = opt.code === locale;
+            return (
+              <a
+                href={getLangHref(opt.code)}
+                role="menuitem"
+                data-lang-switch={opt.code}
+                aria-current={isActive ? 'true' : undefined}
+                class={`flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+                  isActive
+                    ? 'bg-[#231B42] text-[#62EAF2]'
+                    : 'text-[#C9BEDB] hover:bg-[#231B42]/70 hover:text-[#FFF7F0]'
+                }`}
+              >
+                <span>
+                  {opt.label}{' '}
+                  <span class="font-mono text-[10px] opacity-75">({opt.short})</span>
+                </span>
+                {isActive && <Check class="h-3.5 w-3.5 shrink-0 text-[#62EAF2]" aria-hidden="true" />}
+              </a>
+            );
+          })}
+        </div>
+      </div>
+
       <a
         href={inviteHref}
         class="btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-bold whitespace-nowrap"
@@ -96,15 +142,51 @@ const navItems = [
 
     <!-- Mobile controls -->
     <div class="flex items-center gap-2 lg:hidden">
-      <a
-        href={altHref}
-        data-lang-switch={altLocale}
-        class="inline-flex items-center gap-1 rounded-lg border border-[#9B6CFF]/35 bg-[#1B1533] px-2.5 py-2 text-xs font-bold text-[#FFF7F0]"
-        aria-label={`${t.nav.switchLabel} — ${locale === 'es' ? 'Switch language to English' : 'Cambiar idioma a español'}`}
-      >
-        <Globe class="h-3.5 w-3.5" aria-hidden="true" />
-        <span>{t.nav.switchLabel}</span>
-      </a>
+      <!-- Language Dropdown (Mobile) -->
+      <div class="relative" data-lang-dropdown>
+        <button
+          type="button"
+          data-lang-trigger
+          class="inline-flex items-center gap-1 rounded-lg border border-[#9B6CFF]/35 bg-[#1B1533] px-2.5 py-2 text-xs font-bold text-[#FFF7F0]"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-label={`${activeLangShort} — ${locale === 'es' ? 'Seleccionar idioma' : 'Select language'}`}
+        >
+          <Globe class="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{activeLangShort}</span>
+          <ChevronDown data-lang-chevron class="h-3 w-3 transition-transform duration-150" aria-hidden="true" />
+        </button>
+
+        <div
+          data-lang-menu
+          role="menu"
+          class="hidden absolute right-0 z-50 mt-2 w-40 overflow-hidden rounded-xl border border-[#9B6CFF]/35 bg-[#1B1533] p-1 shadow-xl shadow-black/50"
+        >
+          {LANGUAGE_OPTIONS.map((opt) => {
+            const isActive = opt.code === locale;
+            return (
+              <a
+                href={getLangHref(opt.code)}
+                role="menuitem"
+                data-lang-switch={opt.code}
+                aria-current={isActive ? 'true' : undefined}
+                class={`flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+                  isActive
+                    ? 'bg-[#231B42] text-[#62EAF2]'
+                    : 'text-[#C9BEDB] hover:bg-[#231B42]/70 hover:text-[#FFF7F0]'
+                }`}
+              >
+                <span>
+                  {opt.label}{' '}
+                  <span class="font-mono text-[10px] opacity-75">({opt.short})</span>
+                </span>
+                {isActive && <Check class="h-3.5 w-3.5 shrink-0 text-[#62EAF2]" aria-hidden="true" />}
+              </a>
+            );
+          })}
+        </div>
+      </div>
+
       <button
         type="button"
         id="mobile-menu-toggle"
@@ -162,8 +244,39 @@ const navItems = [
   const openIcon = document.getElementById('icon-menu-open');
   const closeIcon = document.getElementById('icon-menu-close');
 
+  const dropdowns = Array.from(document.querySelectorAll<HTMLElement>('[data-lang-dropdown]'));
+
+  const closeAllDropdowns = (except?: HTMLElement) => {
+    for (const dd of dropdowns) {
+      if (dd === except) continue;
+      const trigger = dd.querySelector<HTMLButtonElement>('[data-lang-trigger]');
+      const menu = dd.querySelector<HTMLElement>('[data-lang-menu]');
+      const chevron = dd.querySelector<SVGElement>('[data-lang-chevron]');
+      trigger?.setAttribute('aria-expanded', 'false');
+      menu?.classList.add('hidden');
+      chevron?.classList.remove('rotate-180');
+    }
+  };
+
+  dropdowns.forEach((dd) => {
+    const trigger = dd.querySelector<HTMLButtonElement>('[data-lang-trigger]');
+    const menu = dd.querySelector<HTMLElement>('[data-lang-menu]');
+    const chevron = dd.querySelector<SVGElement>('[data-lang-chevron]');
+
+    trigger?.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const willOpen = trigger.getAttribute('aria-expanded') !== 'true';
+      closeAllDropdowns(willOpen ? dd : undefined);
+      setOpen(false);
+      trigger.setAttribute('aria-expanded', String(willOpen));
+      menu?.classList.toggle('hidden', !willOpen);
+      chevron?.classList.toggle('rotate-180', willOpen);
+    });
+  });
+
   const setOpen = (open: boolean) => {
     if (!toggleBtn || !panel || !openIcon || !closeIcon) return;
+    if (open) closeAllDropdowns();
     toggleBtn.setAttribute('aria-expanded', String(open));
     toggleBtn.setAttribute(
       'aria-label',
@@ -179,10 +292,20 @@ const navItems = [
     setOpen(!expanded);
   });
 
+  document.addEventListener('click', (event) => {
+    const target = event.target as Node | null;
+    if (target && !dropdowns.some((dd) => dd.contains(target))) {
+      closeAllDropdowns();
+    }
+  });
+
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && toggleBtn?.getAttribute('aria-expanded') === 'true') {
-      setOpen(false);
-      toggleBtn.focus();
+    if (event.key === 'Escape') {
+      closeAllDropdowns();
+      if (toggleBtn?.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        toggleBtn.focus();
+      }
     }
   });
 

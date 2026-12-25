@@ -251,8 +251,8 @@ export const es: SiteDictionary = {
         a: 'No. Es una demostración visual interactiva simulada localmente en el navegador, sin audio, sin canciones con copyright, sin APIs externas y sin conexión al bot.',
       },
       {
-        q: '¿Dónde puedo revisar el código y el estado técnico?',
-        a: 'El código público de esta etapa Beta (Gate 0A), las pruebas automatizadas y los flujos de GitHub Actions están disponibles en el repositorio AssuredPigeon/musicbot.',
+        q: '¿Cómo puedo ver las novedades y cambios de Sewy?',
+        a: 'Publicamos cada avance relevante, mejora y estado de validación en la sección de Actualizaciones de este sitio.',
       },
     ],
   },
@@ -260,7 +260,7 @@ export const es: SiteDictionary = {
     eyebrow: 'Documentación verificada · Gate 0A Beta',
     title: 'Comandos públicos de Sewy',
     subtitle:
-      'Catálogo construido directamente a partir del código real de Sewy (musicbot Gate 0A Beta). Excluye deliberadamente comandos internos o exclusivos del propietario.',
+      'Catálogo construido directamente a partir del bot actual (Gate 0A Beta). Excluye deliberadamente comandos internos o exclusivos del propietario.',
     searchPlaceholder: 'Buscar por comando, descripción o parámetro…',
     allCategories: 'Todas',
     allStatuses: 'Todos los estados',
@@ -313,8 +313,7 @@ export const es: SiteDictionary = {
     eyebrow: 'Historial público',
     title: 'Actualizaciones de Sewy',
     subtitle:
-      'Registro técnico de las versiones públicas del bot. Las pruebas reales de voz DAVE continúan en ramas de desarrollo separadas.',
-    viewRepo: 'Ver repositorio del bot',
+      'Registro de novedades y versiones públicas de Sewy. Las mejoras y validaciones de voz DAVE se publican aquí conforme avanzan.',
   },
   dashboardPage: {
     eyebrow: 'Próximamente',
@@ -341,9 +340,8 @@ export const es: SiteDictionary = {
   notFound: {
     code: '404',
     title: 'Esta pista no está en la cola',
-    subtitle: 'La dirección que buscas no existe o fue movida. Puedes regresar al inicio en español o en inglés.',
-    backEs: 'Ir al inicio (ES)',
-    backEn: 'Go home (EN)',
+    subtitle: 'La dirección que buscas no existe o fue movida.',
+    backHome: 'Volver al inicio',
   },
   footer: {
     tagline: 'Bot de Discord para música, voz y traducción en tiempo real. Inspirado en Lia.',
@@ -353,14 +351,14 @@ export const es: SiteDictionary = {
     resourcesCol: 'Recursos',
     legalCol: 'Legal (borradores)',
     draftTag: 'Borrador',
-    copyright: '© Sewy · Proyecto de AssuredPigeon. Sin trackers ni analíticas.',
+    copyright: '© Sewy · Sin trackers ni analíticas.',
     privacy: 'Política de Privacidad',
     terms: 'Términos del Servicio',
     changelog: 'Actualizaciones',
+    quickstart: 'Inicio rápido',
+    faq: 'Preguntas frecuentes',
     dashboard: 'Dashboard',
     commands: 'Comandos',
     invite: 'Invitar a Discord',
-    botRepo: 'Código del bot (musicbot)',
-    webRepo: 'Código web (Sewy)',
   },
 };
