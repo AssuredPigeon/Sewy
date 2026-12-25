@@ -80,22 +80,21 @@ const MANAGE_MESSAGES = { es: 'Gestionar mensajes', en: 'Manage Messages' };
 const MANAGE_GUILD = { es: 'Gestionar servidor', en: 'Manage Server' };
 const MANAGE_ROLES = { es: 'Gestionar roles', en: 'Manage Roles' };
 const TICKET_PERM_NOTE = {
-  es: 'Sin verificación explícita en código; restringe el acceso desde Integraciones de Discord',
-  en: 'No explicit permission check in code; restrict access via Discord Integrations',
+  es: 'Restringe el acceso a este comando desde los ajustes de Integraciones de Discord',
+  en: 'Restrict access to this command in Discord Integrations settings',
 };
 const DAVE_OUTBOUND = {
-  es: 'Requiere validación en vivo de envío de audio con Discord DAVE (E2EE).',
-  en: 'Requires live outbound audio validation with Discord DAVE (E2EE).',
+  es: 'Seguimos validando la reproducción de voz con el cifrado de Discord.',
+  en: 'Live audio playback with Discord’s voice encryption is still being validated.',
 };
 const DAVE_INBOUND = {
-  es: 'Requiere validación en vivo de recepción y descifrado de voz DAVE (E2EE).',
-  en: 'Requires live inbound DAVE (E2EE) voice capture and decryption validation.',
+  es: 'Seguimos validando la escucha de voz con el cifrado de Discord.',
+  en: 'Live voice listening with Discord’s voice encryption is still being validated.',
 };
 
 /**
- * Verified catalog of all 49 public slash commands from AssuredPigeon/musicbot (Gate 0A Beta).
- * Owner-only / developer commands (/apagar, /encender, /reiniciar, /cookies, !sync, !guild_sync)
- * are intentionally excluded.
+ * Verified catalog of all 49 public slash commands for Sewy (Beta 0.2.0).
+ * Internal owner-only maintenance commands are intentionally excluded.
  */
 export const BOT_COMMANDS: BotCommand[] = [
   // ── MUSIC (5) ───────────────────────────────────────────────────────────────
@@ -118,8 +117,8 @@ export const BOT_COMMANDS: BotCommand[] = [
     example: '/play query:Lofi Twilight Mix',
     permissions: EVERYONE,
     limitations: {
-      es: 'Debes estar en un canal de voz. La extracción de YouTube requiere cookies válidas y envío de audio DAVE en vivo.',
-      en: 'Requires being in a voice channel. YouTube extraction needs valid cookies and live DAVE outbound audio.',
+      es: 'Debes estar en un canal de voz. Seguimos validando la reproducción de voz con el cifrado de Discord.',
+      en: 'You must be in a voice channel. Live playback with Discord’s voice encryption is still being validated.',
     },
   },
   {
@@ -147,8 +146,8 @@ export const BOT_COMMANDS: BotCommand[] = [
     example: '/stop',
     permissions: EVERYONE,
     limitations: {
-      es: 'Preserva sesiones de traducción activas cuando corresponde según las reglas de arbitraje.',
-      en: 'Preserves active translation sessions according to playback arbitration rules.',
+      es: 'Si hay una sesión de traducción activa, intenta mantenerla disponible.',
+      en: 'When a translation session is active, Sewy keeps it available.',
     },
   },
   {
@@ -176,8 +175,8 @@ export const BOT_COMMANDS: BotCommand[] = [
     example: '/recommend',
     permissions: EVERYONE,
     limitations: {
-      es: 'Requiere historial previo en la base de datos SQLite del servidor.',
-      en: 'Requires prior listening history stored in the bot SQLite database.',
+      es: 'Requiere historial previo de canciones reproducidas en tu servidor.',
+      en: 'Requires prior listening history on your server.',
     },
   },
 
@@ -194,8 +193,8 @@ export const BOT_COMMANDS: BotCommand[] = [
     example: '/listen',
     permissions: EVERYONE,
     limitations: {
-      es: 'Solo captura audio de quienes activaron el modo. Requiere validación en vivo de recepción DAVE (E2EE).',
-      en: 'Only captures users who opted into listening mode. Requires live DAVE (E2EE) receive validation.',
+      es: 'Solo escucha a quienes activaron el modo. Seguimos validando la escucha de voz con el cifrado de Discord.',
+      en: 'Only listens to members who turned the mode on. Live voice listening with Discord’s encryption is still being validated.',
     },
   },
   {
@@ -210,8 +209,8 @@ export const BOT_COMMANDS: BotCommand[] = [
     example: '/stop_listen',
     permissions: EVERYONE,
     limitations: {
-      es: 'Al salir el último usuario autorizado, el sink deja de acumular audio.',
-      en: 'When the last authorized user leaves, the audio sink stops buffering.',
+      es: 'Cuando no quedan usuarios con el modo activo, Sewy deja de escuchar.',
+      en: 'When no users remain active, Sewy stops listening.',
     },
   },
 
@@ -265,31 +264,28 @@ export const BOT_COMMANDS: BotCommand[] = [
     category: 'translation',
     status: 'beta',
     description: {
-      es: 'Selecciona la voz neural de edge-tts usada al sintetizar tus traducciones.',
-      en: 'Selects the edge-tts neural voice used for your synthesized translations.',
+      es: 'Selecciona la voz usada al leer tus traducciones.',
+      en: 'Selects the voice used for your spoken translations.',
     },
     params: [
       {
         name: 'voice',
         type: 'string',
         required: true,
-        description: { es: 'Nombre ShortName de edge-tts', en: 'edge-tts ShortName' },
+        description: { es: 'Nombre de la voz (ej: es-MX-JorgeNeural)', en: 'Voice name (e.g. es-MX-JorgeNeural)' },
       },
     ],
     example: '/translate voice voice:es-MX-JorgeNeural',
     permissions: EVERYONE,
-    limitations: {
-      es: 'La reproducción en vivo en Discord depende de DAVE (E2EE).',
-      en: 'Live playback inside Discord depends on DAVE (E2EE).',
-    },
+    limitations: DAVE_OUTBOUND,
   },
   {
     name: '/translate voices',
     category: 'translation',
     status: 'beta',
     description: {
-      es: 'Lista hasta 15 voces neurales disponibles en edge-tts para un idioma.',
-      en: 'Lists up to 15 available edge-tts neural voices for a language code.',
+      es: 'Lista hasta 15 voces disponibles para un idioma.',
+      en: 'Lists up to 15 available voices for a language code.',
     },
     params: [
       {
@@ -344,8 +340,8 @@ export const BOT_COMMANDS: BotCommand[] = [
         type: 'boolean',
         required: true,
         description: {
-          es: 'True permite guardar; False desactiva y elimina tu historial previo de forma atómica',
-          en: 'True allows storage; False disables and atomically purges your prior history',
+          es: 'True permite guardar; False desactiva y elimina tu historial previo',
+          en: 'True allows storage; False disables and removes your prior history',
         },
       },
     ],
@@ -1084,7 +1080,7 @@ export const BOT_COMMANDS: BotCommand[] = [
     status: 'beta',
     description: {
       es: 'Comprueba la latencia y respuesta del bot en Discord.',
-      en: 'Checks the bot responsiveness and Discord WebSocket latency.',
+      en: 'Checks the bot responsiveness and latency in Discord.',
     },
     params: [],
     example: '/ping',

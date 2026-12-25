@@ -20,6 +20,8 @@ const EXCLUDED_SITEMAP_PATHS = new Set([
   '/en/terms/',
   '/404',
   '/404/',
+  '/en/404',
+  '/en/404/',
 ]);
 
 export default defineConfig({

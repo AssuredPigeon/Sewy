@@ -1,0 +1,211 @@
+---
+import { Image } from 'astro:assets';
+import avatarImg from '@/assets/sewy-avatar.png';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getDictionary, getLocalizedPath } from '@/i18n/utils';
+import type { Locale } from '@/i18n/types';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+const tEs = getDictionary('es');
+const tEn = getDictionary('en');
+
+const i18nPayload = {
+  es: {
+    lang: 'es',
+    docTitle: tEs.meta.notFoundTitle,
+    docDesc: tEs.meta.notFoundDesc,
+    skipToContent: tEs.nav.skipToContent,
+    openMenu: tEs.nav.openMenu,
+    closeMenu: tEs.nav.closeMenu,
+    langShort: 'ES',
+    langAria: 'ES — Seleccionar idioma',
+    nav: tEs.nav,
+    footer: {
+      ...tEs.footer,
+      legalStatus:
+        'Política de Privacidad y Términos del Servicio: en revisión, pendientes de publicación.',
+    },
+    notFound: tEs.notFound,
+    hrefs: {
+      home: '/',
+      features: '/#features',
+      commands: '/commands',
+      updates: '/changelog',
+      dashboard: '/dashboard',
+      invite: '/invite',
+      quickstart: '/#quickstart',
+      faq: '/#faq',
+      privacy: '/privacy',
+      terms: '/terms',
+    },
+  },
+  en: {
+    lang: 'en',
+    docTitle: tEn.meta.notFoundTitle,
+    docDesc: tEn.meta.notFoundDesc,
+    skipToContent: tEn.nav.skipToContent,
+    openMenu: tEn.nav.openMenu,
+    closeMenu: tEn.nav.closeMenu,
+    langShort: 'EN',
+    langAria: 'EN — Select language',
+    nav: tEn.nav,
+    footer: {
+      ...tEn.footer,
+      legalStatus: 'Privacy Policy & Terms of Service: under review, pending publication.',
+    },
+    notFound: tEn.notFound,
+    hrefs: {
+      home: '/en/',
+      features: '/en/#features',
+      commands: '/en/commands',
+      updates: '/en/changelog',
+      dashboard: '/en/dashboard',
+      invite: '/en/invite',
+      quickstart: '/en/#quickstart',
+      faq: '/en/#faq',
+      privacy: '/en/privacy',
+      terms: '/en/terms',
+    },
+  },
+};
+---
+
+<BaseLayout
+  locale={locale}
+  title={t.meta.notFoundTitle}
+  description={t.meta.notFoundDesc}
+  canonicalPath="/404"
+  noindex={true}
+  isNotFound={true}
+>
+  <section
+    class="mx-auto flex max-w-2xl flex-col items-center px-4 py-20 text-center sm:px-6"
+    data-notfound-root
+    data-i18n-payload={JSON.stringify(i18nPayload)}
+  >
+    <div class="animate-float h-32 w-32 overflow-hidden rounded-full border-2 border-[#FF5C9C]/60 shadow-[0_18px_48px_-16px_rgba(255,92,156,0.5)]">
+      <Image
+        src={avatarImg}
+        alt={t.hero.avatarAlt}
+        width={256}
+        height={256}
+        format="webp"
+        class="h-full w-full object-cover"
+      />
+    </div>
+    <p class="mt-6 font-display text-6xl font-extrabold text-sunset sm:text-7xl">
+      {t.notFound.code}
+    </p>
+    <h1 data-nf-title class="mt-2 font-display text-2xl font-bold text-[#FFF7F0] sm:text-3xl">
+      {t.notFound.title}
+    </h1>
+    <p data-nf-subtitle class="mt-3 text-sm leading-relaxed text-[#C9BEDB] sm:text-base">
+      {t.notFound.subtitle}
+    </p>
+    <div class="mt-8">
+      <a
+        data-nf-home
+        href={getLocalizedPath('/', locale)}
+        class="btn-primary inline-flex items-center justify-center rounded-xl px-6 py-3 text-sm font-bold"
+      >
+        {t.notFound.backHome}
+      </a>
+    </div>
+  </section>
+
+  <script>
+    const root = document.querySelector<HTMLElement>('[data-notfound-root]');
+    if (root?.dataset.i18nPayload) {
+      const dicts = JSON.parse(root.dataset.i18nPayload);
+      const path = window.location.pathname;
+      let stored: string | null = null;
+      try {
+        stored = window.localStorage.getItem('sewy_lang');
+      } catch {
+        stored = null;
+      }
+
+      const targetLang =
+        path === '/en' || path.startsWith('/en/')
+          ? 'en'
+          : stored === 'en'
+            ? 'en'
+            : 'es';
+
+      const d = dicts[targetLang];
+      if (d && document.documentElement.lang !== targetLang) {
+        document.documentElement.lang = d.lang;
+        document.title = d.docTitle;
+        const metaDesc = document.querySelector('meta[name="description"]');
+        metaDesc?.setAttribute('content', d.docDesc);
+
+        const skipLink = document.querySelector<HTMLElement>('.skip-link');
+        if (skipLink) skipLink.textContent = d.skipToContent;
+
+        // Update nav labels
+        document.querySelectorAll<HTMLElement>('[data-i18n-nav]').forEach((el) => {
+          const key = el.dataset.i18nNav;
+          if (key && key in d.nav) el.textContent = d.nav[key];
+        });
+
+        // Update footer labels
+        document.querySelectorAll<HTMLElement>('[data-i18n-footer]').forEach((el) => {
+          const key = el.dataset.i18nFooter;
+          if (key && key in d.footer) el.textContent = d.footer[key];
+        });
+
+        // Update localized hrefs across Navbar & Footer
+        document.querySelectorAll<HTMLAnchorElement>('[data-i18n-href]').forEach((el) => {
+          const key = el.dataset.i18nHref;
+          if (key && key in d.hrefs) el.href = d.hrefs[key];
+        });
+
+        // Update mobile menu aria-labels
+        const mobileBtn = document.getElementById('mobile-menu-toggle');
+        if (mobileBtn) {
+          mobileBtn.dataset.openLabel = d.openMenu;
+          mobileBtn.dataset.closeLabel = d.closeMenu;
+          if (mobileBtn.getAttribute('aria-expanded') !== 'true') {
+            mobileBtn.setAttribute('aria-label', d.openMenu);
+          }
+        }
+
+        // Update language dropdown triggers & active checkmarks
+        document.querySelectorAll<HTMLElement>('[data-lang-dropdown]').forEach((dd) => {
+          const curSpan = dd.querySelector<HTMLElement>('[data-lang-current]');
+          if (curSpan) curSpan.textContent = d.langShort;
+          const trigger = dd.querySelector<HTMLButtonElement>('[data-lang-trigger]');
+          trigger?.setAttribute('aria-label', d.langAria);
+          dd.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]').forEach((item) => {
+            const isActive = item.dataset.langSwitch === targetLang;
+            item.classList.toggle('bg-[#231B42]', isActive);
+            item.classList.toggle('text-[#62EAF2]', isActive);
+            item.classList.toggle('text-[#C9BEDB]', !isActive);
+            if (isActive) {
+              item.setAttribute('aria-current', 'true');
+            } else {
+              item.removeAttribute('aria-current');
+            }
+            item.querySelector('[data-lang-check]')?.classList.toggle('hidden', !isActive);
+          });
+        });
+
+        // Update 404 main content
+        const titleEl = root.querySelector<HTMLElement>('[data-nf-title]');
+        const subtitleEl = root.querySelector<HTMLElement>('[data-nf-subtitle]');
+        const homeBtn = root.querySelector<HTMLAnchorElement>('[data-nf-home]');
+        if (titleEl) titleEl.textContent = d.notFound.title;
+        if (subtitleEl) subtitleEl.textContent = d.notFound.subtitle;
+        if (homeBtn) {
+          homeBtn.textContent = d.notFound.backHome;
+          homeBtn.href = d.hrefs.home;
+        }
+      }
+    }
+  </script>
+</BaseLayout>

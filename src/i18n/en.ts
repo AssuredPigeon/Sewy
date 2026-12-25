@@ -4,19 +4,19 @@ export const en: SiteDictionary = {
   meta: {
     homeTitle: 'Sewy — Your music, your voice, your rhythm | Discord Bot (Beta)',
     homeDesc:
-      'Sewy is a Beta Discord bot for music playback, Whisper voice commands, transcription, and real-time translation. Inspired by Lia.',
+      'Sewy is a Beta Discord bot for music playback, voice commands, transcription, and real-time translation. Inspired by Lia.',
     commandsTitle: 'Commands — Sewy (Beta)',
     commandsDesc:
-      'Verified catalog of all 49 public Sewy Discord commands, organized by category with parameters, permissions, and usage examples.',
-    changelogTitle: 'Changelog — Sewy (Beta)',
+      'Complete catalog of all 49 public Sewy Discord commands, organized by category with parameters, permissions, and usage examples.',
+    changelogTitle: 'Updates — Sewy (Beta)',
     changelogDesc:
-      'Public release history for Sewy, including the Gate 0A architectural milestone (0.2.0-beta.1) and live DAVE validation status.',
+      'New features, improvements, fixes, and current status of Sewy’s voice capabilities.',
     dashboardTitle: 'Dashboard — Coming Soon | Sewy',
     dashboardDesc:
-      'Preview placeholder for the future Sewy web dashboard. Currently planned only — no login or live backend connected.',
+      'Preview placeholder for the future Sewy web dashboard. Currently planned only — no login or live connection yet.',
     privacyTitle: 'Draft Privacy Policy — Sewy',
     privacyDesc:
-      'Owner-review draft describing Sewy data handling (Discord IDs, temporary audio processing, and opt-in translation history).',
+      'Owner-review draft describing how Sewy handles user and server data.',
     termsTitle: 'Draft Terms of Service — Sewy',
     termsDesc:
       'Owner-review draft outlining the intended Terms of Service for Sewy during its Beta phase.',
@@ -41,19 +41,20 @@ export const en: SiteDictionary = {
     badge: 'Beta · v0.2.0-beta.1',
     slogan: 'Your music, your voice, your rhythm.',
     description:
-      'Sewy is a Discord bot built for music playback, Whisper voice commands, transcription, and real-time translation — engineered with async reliability, privacy defaults, and a character of its own.',
+      'Sewy is a Discord bot built for music playback, voice commands, transcription, and real-time translation — designed for your server with privacy defaults and a character of its own.',
     ctaPrimary: 'Add to Discord',
     ctaSecondary: 'Explore commands',
-    bannerAlt: 'Illustration of Sewy, the grey-and-white tabby DJ cat with headphones and a mixer set against a twilight skyline.',
+    bannerAlt:
+      'Illustration of Sewy, the grey-and-white tabby DJ cat with headphones and a mixer set against a twilight skyline.',
     avatarAlt: 'Official Sewy avatar, a tabby DJ cat with golden eyes and violet headphones.',
     honestyNote:
-      'Beta development release: live Discord DAVE (E2EE) voice validation is currently in progress.',
+      'Beta release: live compatibility with Discord’s encrypted voice calls is still being validated.',
   },
   player: {
     eyebrow: 'Interactive deck',
     title: 'Try Sewy’s console',
     subtitle:
-      'A simulated visual demo inspired by Lia’s mixer. Switch tracks, drag the progress bar, tweak volume, and preview how spoken intents control playback.',
+      'A simulated visual demo inspired by Lia’s mixer. Switch tracks, drag the progress bar, tweak volume, and preview how spoken phrases control playback.',
     demoBadge: 'Simulated visual demo — no real audio or bot connection',
     nowPlaying: 'Now playing (simulated)',
     pausedLabel: 'Paused',
@@ -66,8 +67,8 @@ export const en: SiteDictionary = {
     pauseLabel: 'Pause simulation',
     nextLabel: 'Next track',
     voicePreviewTitle: 'Voice command example',
-    voicePreviewSubtitle: 'How IntentProcessor maps spoken phrases into playback actions:',
-    voiceCueLabel: 'Detected intent',
+    voicePreviewSubtitle: 'How Sewy turns spoken phrases into playback actions:',
+    voiceCueLabel: 'Detected action',
     tracks: [
       {
         id: 'twilight',
@@ -76,16 +77,16 @@ export const en: SiteDictionary = {
         durationSec: 214,
         mood: 'Twilight Lo-Fi',
         voicePhrase: '"reproduce Twilight Over the City"',
-        intent: 'play_song',
+        intent: 'Play',
       },
       {
         id: 'neon',
-        title: 'Neon at 48 kHz',
+        title: 'Midnight Neon',
         artist: 'Lia Synth Club',
         durationSec: 186,
         mood: 'Chillwave',
         voicePhrase: '"volumen 75"',
-        intent: 'volume',
+        intent: 'Volume',
       },
       {
         id: 'rooftop',
@@ -94,7 +95,7 @@ export const en: SiteDictionary = {
         durationSec: 238,
         mood: 'Night Drive',
         voicePhrase: '"salta"',
-        intent: 'skip',
+        intent: 'Skip',
       },
       {
         id: 'vinyl',
@@ -103,24 +104,24 @@ export const en: SiteDictionary = {
         durationSec: 199,
         mood: 'Ambient Beat',
         voicePhrase: '"muestra la cola"',
-        intent: 'queue',
+        intent: 'Show queue',
       },
     ],
   },
   features: {
     eyebrow: 'Real capabilities',
-    title: 'Engineered with honesty, zero inflated claims',
+    title: 'Everything Sewy offers, explained clearly',
     subtitle:
-      'Every feature transparently indicates whether it is verified in the Beta codebase and CI or still awaiting live Discord DAVE voice validation.',
-    statusBeta: 'Implemented (Beta)',
-    statusDave: 'DAVE validation pending',
+      'Every feature transparently shows whether it is ready in the Beta or still awaiting live validation with Discord’s encrypted voice calls.',
+    statusBeta: 'Available (Beta)',
+    statusDave: 'Voice validation pending',
     items: [
       {
         id: 'music',
         icon: 'music',
         title: 'Music playback',
         description:
-          'Song search and URL playback with YouTube support, Spotify metadata lookup, LRU caching, and in-use file protection.',
+          'Search by song name or link with YouTube support and Spotify metadata lookup for seamless listening.',
         status: 'dave_pending',
       },
       {
@@ -128,7 +129,7 @@ export const en: SiteDictionary = {
         icon: 'list',
         title: 'Queue management',
         description:
-          'Per-guild isolated queues, listening-history recommendations, and playback arbitration giving music priority over TTS.',
+          'Separate queues for every server, listening-history recommendations, and music priority over spoken alerts.',
         status: 'beta',
       },
       {
@@ -136,7 +137,7 @@ export const en: SiteDictionary = {
         icon: 'sliders',
         title: 'Controls & automation',
         description:
-          'Slash commands for playback, announcements, scheduled messages, keyword triggers, welcomes, autoroles, and tickets.',
+          'Commands for playback, announcements, scheduled messages, keyword triggers, welcomes, autoroles, and tickets.',
         status: 'beta',
       },
       {
@@ -144,15 +145,15 @@ export const en: SiteDictionary = {
         icon: 'mic',
         title: 'Voice commands',
         description:
-          'Control playback hands-free after /listen. Audio capture is strictly limited to users who explicitly opt into listening mode.',
+          'Control playback hands-free after /listen. Sewy only listens to members who explicitly turn the mode on.',
         status: 'dave_pending',
       },
       {
         id: 'stt',
         icon: 'audio',
-        title: 'Whisper transcription',
+        title: 'Voice transcription',
         description:
-          'Single lazy Whisper instance (free local CPU default) behind a serialized 1-worker queue with overload hysteresis.',
+          'Turns spoken phrases into text for commands and translation, handling simultaneous requests in order.',
         status: 'beta',
       },
       {
@@ -160,15 +161,15 @@ export const en: SiteDictionary = {
         icon: 'languages',
         title: 'Real-time translation',
         description:
-          'STT → translation (deep-translator) → TTS pipeline with personal glossary overrides and opt-in history storage.',
+          'Speak in your language and share translations in voice and text, with a personal glossary and history off by default.',
         status: 'dave_pending',
       },
       {
         id: 'tts',
         icon: 'volume',
-        title: 'Text-to-speech (edge-tts)',
+        title: 'Text-to-speech',
         description:
-          'Neural speech synthesis per language using unique temporary MP3 files removed in finally blocks even on cancellation.',
+          'Natural voices across languages for spoken translations, removing temporary audio files when finished.',
         status: 'dave_pending',
       },
       {
@@ -176,7 +177,7 @@ export const en: SiteDictionary = {
         icon: 'shield',
         title: 'Privacy & consent',
         description:
-          'Opt-in translation history (/translate history_optin), atomic SQLite purge, bounded buffers, and redacted logs.',
+          'Optional translation history with /translate history_optin, automatic removal when disabled, and no transcript text in logs.',
         status: 'beta',
       },
     ],
@@ -189,14 +190,15 @@ export const en: SiteDictionary = {
     facts: [
       { label: 'Identity', value: 'Discord bot in Beta' },
       { label: 'Inspiration', value: 'Lia (grey-and-white tabby cat)' },
-      { label: 'Core stack', value: 'Python · discord.py · Whisper · SQLite' },
-      { label: 'Current CI', value: '61 tests passing (Python 3.10 & 3.11)' },
+      { label: 'Focus', value: 'Music, voice & real-time translation' },
+      { label: 'Languages', value: 'Spanish and English' },
     ],
     avatarCaption: 'Official Sewy illustration (inspired by Lia)',
-    showcaseCaption: 'Animated "Twilight" banner (native 680×240, silent)',
+    showcaseCaption: 'Animated "Twilight" banner (silent)',
     pauseAnim: 'Pause animation',
     playAnim: 'Resume animation',
-    reducedMotionNote: 'Static artwork is shown because reduced motion is enabled on your device.',
+    reducedMotionNote:
+      'Static artwork is shown because reduced motion is enabled on your device.',
   },
   quickstart: {
     eyebrow: 'Quick start',
@@ -206,7 +208,7 @@ export const en: SiteDictionary = {
         num: '01',
         title: 'Add Sewy to your server',
         description:
-          'Authorize the bot via /invite. It does not request Administrator permission — only the specific permission set required.',
+          'Authorize the bot via /invite. It does not request Administrator permission — only the permissions it needs.',
         ctaLabel: 'Invite to Discord',
         ctaHref: '/en/invite',
       },
@@ -220,7 +222,7 @@ export const en: SiteDictionary = {
         num: '03',
         title: 'Browse available commands',
         description:
-          'Explore the verified command catalog with parameters, permissions, and honest Beta / DAVE validation badges.',
+          'Explore the full catalog with parameters, permissions, and the current status of each command.',
         ctaLabel: 'View 49 commands',
         ctaHref: '/en/commands',
       },
@@ -232,23 +234,23 @@ export const en: SiteDictionary = {
     items: [
       {
         q: 'Why is Sewy labeled Beta?',
-        a: 'Concurrency hardening, the serialized Whisper queue, atomic privacy migrations, and all 61 automated CI tests are complete (Gate 0A). Live voice validation with Discord’s DAVE (E2EE) encryption is still in progress, so it is not presented as production-stable yet.',
+        a: 'Core features are ready in Beta 0.2.0, while live testing with Discord’s encrypted voice calls continues before presenting it as a stable release.',
       },
       {
-        q: 'What is DAVE and which features depend on it?',
-        a: 'DAVE (Discord Audio & Video End-to-End Encryption) is required on Discord voice calls since March 2026. Until live outbound and inbound voice tests complete, commands involving live Discord audio carry a "DAVE validation pending" badge.',
+        q: 'Why do some commands say "Voice validation pending"?',
+        a: 'Discord requires end-to-end encryption for voice calls. Until live audio sending and receiving tests finish in Discord servers, we label those features transparently.',
       },
       {
         q: 'Does Sewy request Administrator permission?',
-        a: 'No. The official invite URL requests permissions=3230720 with bot and applications.commands scopes — without Administrator.',
+        a: 'No. The official invite only asks for the permissions needed to work on your server — without Administrator.',
       },
       {
         q: 'Is my voice audio stored?',
-        a: 'Not by default. Sinks only capture PCM audio from users who explicitly activated /listen or /translate join, temporary audio files are deleted in finally blocks, and translation history is disabled by default (save_history = 0) unless you opt in with /translate history_optin.',
+        a: 'Not by default. Sewy only listens to members who explicitly enable /listen or /translate join, deletes temporary audio files when done, and keeps translation history disabled unless you opt in with /translate history_optin.',
       },
       {
         q: 'Does the interactive player on the homepage stream real music?',
-        a: 'No. It is a client-side simulated visual demo — no audio files, no copyrighted songs, no external APIs, and no bot connection.',
+        a: 'No. It is a client-side simulated visual demo — no audio files, no copyrighted songs, and no connection to the bot.',
       },
       {
         q: 'How can I follow Sewy’s updates and changes?',
@@ -257,15 +259,15 @@ export const en: SiteDictionary = {
     ],
   },
   commandsPage: {
-    eyebrow: 'Verified catalog · Gate 0A Beta',
+    eyebrow: 'Public catalog · Beta 0.2.0',
     title: 'Sewy public commands',
     subtitle:
-      'Catalog generated directly from the current bot (Gate 0A Beta). Owner-only maintenance and debugging commands are intentionally excluded.',
+      'Browse every public command available for your server. Internal owner-only commands are excluded.',
     searchPlaceholder: 'Search by command, description, or parameter…',
     allCategories: 'All',
     allStatuses: 'All statuses',
     statusBeta: 'Beta',
-    statusDave: 'DAVE pending',
+    statusDave: 'Voice validation pending',
     copyBtn: 'Copy',
     copiedMsg: 'Copied',
     noResults: 'No commands match the current filters.',
@@ -278,10 +280,10 @@ export const en: SiteDictionary = {
     noParams: 'No parameters',
     showingCount: 'Showing {shown} of {total} commands',
     excludedNote:
-      'For security and clarity, internal owner-only maintenance and debugging commands are excluded from this public catalog.',
+      'For safety and clarity, internal owner-only maintenance commands are excluded from this public catalog.',
     voicePhrasesTitle: 'Recognized spoken phrases (after /listen)',
     voicePhrasesSubtitle:
-      'IntentProcessor matches Whisper transcripts using regex rules with negation guards and word boundaries.',
+      'Examples of phrases Sewy recognizes when voice command mode is active:',
     categories: {
       music: {
         label: 'Music',
@@ -289,11 +291,11 @@ export const en: SiteDictionary = {
       },
       voice: {
         label: 'Voice',
-        description: 'Hands-free voice control powered by Whisper.',
+        description: 'Hands-free voice control.',
       },
       translation: {
         label: 'Translation',
-        description: 'Real-time voice translation, TTS voices, privacy opt-in, and glossaries.',
+        description: 'Real-time voice translation, voices, privacy opt-in, and glossaries.',
       },
       automation: {
         label: 'Messages & Automation',
@@ -305,7 +307,7 @@ export const en: SiteDictionary = {
       },
       utility: {
         label: 'Utilities',
-        description: 'Help menu and latency check.',
+        description: 'Help menu and status check.',
       },
     },
   },
@@ -313,18 +315,18 @@ export const en: SiteDictionary = {
     eyebrow: 'Public history',
     title: 'Sewy updates',
     subtitle:
-      'Release log of public Sewy versions and milestones. Live DAVE voice validation updates are published here as they land.',
+      'New features, improvements, fixes, and visible progress across public Sewy releases.',
   },
   dashboardPage: {
     eyebrow: 'Coming soon',
     title: 'Sewy web dashboard',
     subtitle:
-      'This route reserves space for a future configuration panel. Right now it has no OAuth2 login, backend API, or live bot connection.',
+      'This section reserves space for a future configuration panel. Right now it has no login or active bot connection.',
     statusBadge: 'Planned · Not yet active',
     plannedTitle: 'Capabilities under future consideration',
     plannedItems: [
       'Visual queue and session controls per authorized server.',
-      'Language, TTS voice, and history consent preferences.',
+      'Language, voice, and history consent preferences.',
       'Personal translation glossary management.',
       'Welcome message, auto-message, and keyword trigger editors.',
     ],
@@ -335,7 +337,7 @@ export const en: SiteDictionary = {
     heading: 'Redirecting to Discord…',
     subtitle: 'If the redirect does not start automatically in a few seconds, use the button below.',
     fallbackBtn: 'Invite Sewy to my server',
-    permsNote: 'Application ID: 1586113752711962767 · permissions=3230720 (no Administrator permission).',
+    permsNote: 'Only the required permissions are requested (no Administrator permission).',
   },
   notFound: {
     code: '404',
@@ -346,7 +348,7 @@ export const en: SiteDictionary = {
   footer: {
     tagline: 'Discord bot for music, voice control, and real-time translation. Inspired by Lia.',
     betaNotice:
-      'Sewy is currently in Beta. Live Discord DAVE (E2EE) voice compatibility is still under validation.',
+      'Sewy is currently in Beta. Live compatibility with Discord’s encrypted voice calls is still under validation.',
     productCol: 'Sewy',
     resourcesCol: 'Resources',
     legalCol: 'Legal (drafts)',

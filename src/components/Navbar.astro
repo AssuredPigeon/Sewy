@@ -18,6 +18,7 @@ const featuresHref = `${homeHref}#features`;
 const commandsHref = getLocalizedPath('/commands', locale);
 const changelogHref = getLocalizedPath('/changelog', locale);
 const inviteHref = getLocalizedPath('/invite', locale);
+const isNotFound = normPath === '/404';
 
 const LANGUAGE_OPTIONS: Array<{ code: Locale; short: string; label: string }> = [
   { code: 'es', short: 'ES', label: 'Español' },
@@ -25,19 +26,20 @@ const LANGUAGE_OPTIONS: Array<{ code: Locale; short: string; label: string }> = 
 ];
 
 const getLangHref = (target: Locale) =>
-  normPath === '/404' ? (target === 'en' ? '/en/' : '/') : getLocalizedPath(currentPath, target);
+  isNotFound ? (target === 'en' ? '/en/' : '/') : getLocalizedPath(currentPath, target);
 
 const activeLangShort = locale.toUpperCase();
 
 const navItems = [
   {
+    key: 'home',
     href: homeHref,
     label: t.nav.home,
     active: normPath === homeHref.replace(/\/$/, '') || (locale === 'es' && normPath === '/'),
   },
-  { href: featuresHref, label: t.nav.features, active: false },
-  { href: commandsHref, label: t.nav.commands, active: normPath.endsWith('/commands') },
-  { href: changelogHref, label: t.nav.updates, active: normPath.endsWith('/changelog') },
+  { key: 'features', href: featuresHref, label: t.nav.features, active: false },
+  { key: 'commands', href: commandsHref, label: t.nav.commands, active: normPath.endsWith('/commands') },
+  { key: 'updates', href: changelogHref, label: t.nav.updates, active: normPath.endsWith('/changelog') },
 ];
 ---
 
@@ -46,6 +48,7 @@ const navItems = [
     <!-- Brand -->
     <a
       href={homeHref}
+      data-i18n-href="home"
       class="group flex shrink-0 items-center gap-2.5 rounded-xl pr-2 transition-opacity hover:opacity-95"
     >
       <div class="relative h-9 w-9 overflow-hidden rounded-full ring-2 ring-[#9B6CFF]/60 transition-transform duration-200 group-hover:scale-105">
@@ -73,6 +76,8 @@ const navItems = [
       {navItems.map((item) => (
         <a
           href={item.href}
+          data-i18n-nav={item.key}
+          data-i18n-href={item.key}
           class={`rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
             item.active
               ? 'bg-[#231B42] text-[#62EAF2]'
@@ -97,7 +102,7 @@ const navItems = [
           aria-label={`${activeLangShort} — ${locale === 'es' ? 'Seleccionar idioma' : 'Select language'}`}
         >
           <Globe class="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{activeLangShort}</span>
+          <span data-lang-current>{activeLangShort}</span>
           <ChevronDown data-lang-chevron class="h-3.5 w-3.5 transition-transform duration-150" aria-hidden="true" />
         </button>
 
@@ -124,7 +129,11 @@ const navItems = [
                   {opt.label}{' '}
                   <span class="font-mono text-[10px] opacity-75">({opt.short})</span>
                 </span>
-                {isActive && <Check class="h-3.5 w-3.5 shrink-0 text-[#62EAF2]" aria-hidden="true" />}
+                <Check
+                  data-lang-check
+                  class={`h-3.5 w-3.5 shrink-0 text-[#62EAF2] ${isActive ? '' : 'hidden'}`}
+                  aria-hidden="true"
+                />
               </a>
             );
           })}
@@ -133,10 +142,11 @@ const navItems = [
 
       <a
         href={inviteHref}
+        data-i18n-href="invite"
         class="btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-bold whitespace-nowrap"
       >
         <Sparkles class="h-4 w-4" aria-hidden="true" />
-        <span>{t.nav.invite}</span>
+        <span data-i18n-nav="invite">{t.nav.invite}</span>
       </a>
     </div>
 
@@ -153,7 +163,7 @@ const navItems = [
           aria-label={`${activeLangShort} — ${locale === 'es' ? 'Seleccionar idioma' : 'Select language'}`}
         >
           <Globe class="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{activeLangShort}</span>
+          <span data-lang-current>{activeLangShort}</span>
           <ChevronDown data-lang-chevron class="h-3 w-3 transition-transform duration-150" aria-hidden="true" />
         </button>
 
@@ -180,7 +190,11 @@ const navItems = [
                   {opt.label}{' '}
                   <span class="font-mono text-[10px] opacity-75">({opt.short})</span>
                 </span>
-                {isActive && <Check class="h-3.5 w-3.5 shrink-0 text-[#62EAF2]" aria-hidden="true" />}
+                <Check
+                  data-lang-check
+                  class={`h-3.5 w-3.5 shrink-0 text-[#62EAF2] ${isActive ? '' : 'hidden'}`}
+                  aria-hidden="true"
+                />
               </a>
             );
           })}
@@ -212,6 +226,8 @@ const navItems = [
       {navItems.map((item) => (
         <a
           href={item.href}
+          data-i18n-nav={item.key}
+          data-i18n-href={item.key}
           class={`rounded-lg px-3 py-2.5 text-sm font-semibold ${
             item.active
               ? 'bg-[#231B42] text-[#62EAF2]'
@@ -223,16 +239,19 @@ const navItems = [
       ))}
       <a
         href={getLocalizedPath('/dashboard', locale)}
+        data-i18n-nav="dashboard"
+        data-i18n-href="dashboard"
         class="rounded-lg px-3 py-2.5 text-sm font-semibold text-[#C9BEDB] hover:bg-[#1B1533] hover:text-[#FFF7F0]"
       >
         {t.nav.dashboard}
       </a>
       <a
         href={inviteHref}
+        data-i18n-href="invite"
         class="btn-primary mt-3 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold"
       >
         <Sparkles class="h-4 w-4" aria-hidden="true" />
-        <span>{t.nav.invite}</span>
+        <span data-i18n-nav="invite">{t.nav.invite}</span>
       </a>
     </nav>
   </div>

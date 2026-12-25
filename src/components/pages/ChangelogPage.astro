@@ -1,5 +1,5 @@
 ---
-import { CheckCircle2, AlertTriangle, GitCommitHorizontal } from 'lucide-astro';
+import { Sparkles, Zap, Wrench, Hammer, GitCommitHorizontal } from 'lucide-astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getDictionary, getLocalizedPath } from '@/i18n/utils';
 import type { Locale } from '@/i18n/types';
@@ -11,96 +11,143 @@ interface Props {
 const { locale } = Astro.props;
 const t = getDictionary(locale);
 
-const releases =
+type SectionKind = 'new' | 'improved' | 'fixed' | 'progress';
+
+interface ReleaseSection {
+  kind: SectionKind;
+  title: string;
+  items: string[];
+}
+
+interface ReleaseEntry {
+  version: string;
+  tag: string;
+  status: 'beta' | 'archive';
+  summary: string;
+  sections: ReleaseSection[];
+}
+
+const releases: ReleaseEntry[] =
   locale === 'es'
     ? [
         {
           version: '0.2.0-beta.1',
-          tag: 'Gate 0A · Beta',
-          status: 'beta' as const,
+          tag: 'Beta actual',
+          status: 'beta',
           summary:
-            'Refactorización principal de concurrencia, cola única de Whisper, privacidad por defecto, 61 pruebas automatizadas y verificación continua.',
+            'Actualización centrada en mayor estabilidad en voz, mejor coordinación con la música y más control sobre tu privacidad.',
           sections: [
             {
-              title: 'Añadido',
+              kind: 'new',
+              title: 'Novedades',
               items: [
-                'VoiceSessionManager centralizado: separación de locks por servidor, reconciliación tri-estado de VoiceClient, propiedad exclusiva de AudioSink, arbitraje de reproducción (música sobre TTS), desconexiones diferidas y cierre drenado (aclose()).',
-                'STTQueueManager centralizado: instancia única lazy de Whisper, ejecución serializada en 1 worker, control de cola, descarte de peticiones obsoletas e histéresis de sobrecarga.',
-                '61 pruebas automatizadas de regresión (T1–T17 y R01–R25) y verificación automática en Python 3.10 y 3.11.',
-                'Comando /translate history_optin para activar o revocar y purgar el historial de traducción.',
+                'Nuevo sistema de gestión de sesiones de voz.',
+                'Control explícito para activar o desactivar el historial de traducciones con /translate history_optin.',
+                'Mejoras en la coordinación entre la reproducción musical y los mensajes de voz.',
               ],
             },
             {
-              title: 'Mejorado y endurecido',
+              kind: 'improved',
+              title: 'Mejoras',
               items: [
-                'DiscordAudioSink y TranslatorAudioSink ahora exigen autorización explícita (conjunto vacío = no capturar a nadie) y límites de buffer en bytes.',
-                'Migraciones atómicas en SQLite (BEGIN IMMEDIATE, PRAGMA user_version = 1, Política B y validación estricta de flags).',
-                'Endpoint interno /transcription limitado a loopback con autenticación por token compartido, límites de tamaño, lista blanca de intenciones e idempotencia.',
-                'Eliminación de transcripciones literales de los logs operativos y limpieza de WAV/MP3 temporales en bloques finally.',
+                'Optimización del consumo de memoria durante sesiones de voz y transcripción.',
+                'Mejor gestión de solicitudes simultáneas de comandos de voz y traducción.',
+                'Mayor estabilidad durante la reproducción continua y los cambios de pista.',
+                'Eliminación de transcripciones literales de los registros operativos.',
               ],
             },
             {
-              title: 'Pendiente de validación',
+              kind: 'fixed',
+              title: 'Correcciones',
               items: [
-                'Pruebas en vivo de cifrado DAVE (E2EE) de Discord para envío y recepción de audio.',
-                'Validación funcional completa en servidor real y benchmarks comparativos finales en ARM64.',
+                'Los comandos de voz iniciados desde canales de texto ahora respetan correctamente cada servidor.',
+                'La captura de audio se detiene cuando no quedan usuarios con el modo activo.',
+                'Los archivos temporales de audio se eliminan incluso si una operación se cancela.',
+                'Al desactivar el historial de traducciones, los registros previos se eliminan y no se reactivan por cambios simultáneos.',
+              ],
+            },
+            {
+              kind: 'progress',
+              title: 'En desarrollo',
+              items: [
+                'Compatibilidad en vivo con el cifrado de voz de extremo a extremo de Discord.',
+                'Validación final de reproducción musical, comandos de voz y traducción en servidores reales.',
               ],
             },
           ],
         },
         {
           version: '0.1.0',
-          tag: 'Línea base',
-          status: 'archive' as const,
+          tag: 'Versión inicial',
+          status: 'archive',
           summary:
-            'Versión inicial del bot de Discord con música (YouTube/Spotify), caché LRU, comandos de voz con Whisper y módulo de traducción.',
+            'Primera versión pública de Sewy con reproducción musical, gestión de colas, comandos de voz y traducción en tiempo real.',
           sections: [],
         },
       ]
     : [
         {
           version: '0.2.0-beta.1',
-          tag: 'Gate 0A · Beta',
-          status: 'beta' as const,
+          tag: 'Current Beta',
+          status: 'beta',
           summary:
-            'Major concurrency refactor, single-instance Whisper queue, privacy-by-default persistence, 61 regression tests, and continuous checks.',
+            'An update focused on smoother voice sessions, better coordination between music and voice features, and stronger privacy controls.',
           sections: [
             {
-              title: 'Added',
+              kind: 'new',
+              title: 'New',
               items: [
-                'Centralized VoiceSessionManager: per-guild lock separation, tri-state VoiceClient reconciliation, exclusive AudioSink ownership, playback arbitration (music over TTS), deferred disconnects, and drained aclose().',
-                'Centralized STTQueueManager: single lazy Whisper instance, strictly serialized 1-worker execution, bounded queue admission, staleness checks, and overload hysteresis.',
-                '61 automated regression tests (T1–T17 and R01–R25) and automated verification on Python 3.10 and 3.11.',
-                '/translate history_optin command to opt in or revoke & purge stored translation history.',
+                'New voice session management system.',
+                'Explicit opt-in control for translation history via /translate history_optin.',
+                'Improved coordination between music playback and spoken translation messages.',
               ],
             },
             {
-              title: 'Hardened & changed',
+              kind: 'improved',
+              title: 'Improvements',
               items: [
-                'DiscordAudioSink and TranslatorAudioSink enforce explicit user allow-lists (empty set captures nobody) and bounded byte buffers.',
-                'Atomic SQLite migrations (BEGIN IMMEDIATE, PRAGMA user_version = 1, Policy B purge, and strict flag validation).',
-                'Loopback-only /transcription endpoint with fail-closed shared-token auth, payload caps, intent allow-list, and idempotency ledger.',
-                'Removed literal speech transcripts from operational logs and guaranteed temp WAV/MP3 cleanup in finally blocks.',
+                'Optimized memory usage during voice command and translation sessions.',
+                'Better handling of simultaneous voice and translation requests.',
+                'Improved playback stability when skipping tracks or switching channels.',
+                'Removed spoken transcript text from operational logs.',
               ],
             },
             {
-              title: 'Pending validation',
+              kind: 'fixed',
+              title: 'Fixes',
               items: [
-                'Live Discord DAVE (E2EE) outbound playback and inbound voice-receive tests.',
-                'Full live Discord server verification and controlled head-to-head ARM64 benchmarks.',
+                'Voice commands now consistently target the right Discord server.',
+                'Audio listening stops completely once no users remain opted into voice mode.',
+                'Temporary audio files are removed even when a request is cancelled.',
+                'Turning off translation history removes saved entries and prevents simultaneous preference changes from turning it back on.',
+              ],
+            },
+            {
+              kind: 'progress',
+              title: 'In progress',
+              items: [
+                'Live compatibility with Discord’s end-to-end encrypted voice calls.',
+                'Final live testing of playback, voice commands, and real-time translation in Discord servers.',
               ],
             },
           ],
         },
         {
           version: '0.1.0',
-          tag: 'Baseline',
-          status: 'archive' as const,
+          tag: 'Initial release',
+          status: 'archive',
           summary:
-            'Initial Discord bot featuring YouTube/Spotify playback, LRU caching, Whisper voice commands, and real-time translation module.',
+            'First public version of Sewy featuring music playback, queue management, voice commands, and real-time translation.',
           sections: [],
         },
       ];
+
+const sectionMeta = {
+  new: { icon: Sparkles, color: 'text-[#62EAF2]', dot: 'bg-[#62EAF2]' },
+  improved: { icon: Zap, color: 'text-[#9B6CFF]', dot: 'bg-[#9B6CFF]' },
+  fixed: { icon: Wrench, color: 'text-[#FF5C9C]', dot: 'bg-[#FF5C9C]' },
+  progress: { icon: Hammer, color: 'text-[#FFAA65]', dot: 'bg-[#FFAA65]' },
+};
 ---
 
 <BaseLayout
@@ -128,7 +175,7 @@ const releases =
           <div class="flex flex-wrap items-center gap-3">
             <span class="inline-flex items-center gap-1.5 font-mono text-lg font-bold text-[#FFF7F0]">
               <GitCommitHorizontal class="h-5 w-5 text-[#9B6CFF]" aria-hidden="true" />
-              <span>v{rel.version}</span>
+              <span>Sewy — Beta {rel.version}</span>
             </span>
             <span
               class={`rounded-full px-3 py-0.5 text-xs font-bold ${
@@ -144,26 +191,26 @@ const releases =
 
           {rel.sections.length > 0 && (
             <div class="mt-6 space-y-5 border-t border-[#9B6CFF]/15 pt-5">
-              {rel.sections.map((section, sIdx) => (
-                <div>
-                  <h2 class="flex items-center gap-2 font-display text-sm font-bold tracking-wide text-[#FFF7F0] uppercase">
-                    {sIdx === 2 ? (
-                      <AlertTriangle class="h-4 w-4 text-[#FFAA65]" aria-hidden="true" />
-                    ) : (
-                      <CheckCircle2 class="h-4 w-4 text-[#62EAF2]" aria-hidden="true" />
-                    )}
-                    <span>{section.title}</span>
-                  </h2>
-                  <ul class="mt-2.5 space-y-2 text-sm leading-relaxed text-[#C9BEDB]">
-                    {section.items.map((item) => (
-                      <li class="flex items-start gap-2.5">
-                        <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#9B6CFF]" aria-hidden="true"></span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
+              {rel.sections.map((section) => {
+                const meta = sectionMeta[section.kind];
+                const Icon = meta.icon;
+                return (
+                  <div>
+                    <h2 class="flex items-center gap-2 font-display text-sm font-bold tracking-wide text-[#FFF7F0] uppercase">
+                      <Icon class={`h-4 w-4 ${meta.color}`} aria-hidden="true" />
+                      <span>{section.title}</span>
+                    </h2>
+                    <ul class="mt-2.5 space-y-2 text-sm leading-relaxed text-[#C9BEDB]">
+                      {section.items.map((item) => (
+                        <li class="flex items-start gap-2.5">
+                          <span class={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full ${meta.dot}`} aria-hidden="true"></span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
             </div>
           )}
         </article>

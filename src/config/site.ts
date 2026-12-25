@@ -9,4 +9,3 @@ export const SITE_URL = resolveSiteUrl();
 export const SHOW_LEGAL_DRAFTS = isLegalDraftsEnabled();
 export const SITE_NAME = 'Sewy';
 export const BOT_VERSION = '0.2.0-beta.1';
-export const BOT_RELEASE_STAGE = 'Gate 0A Beta';
