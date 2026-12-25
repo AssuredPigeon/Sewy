@@ -27,8 +27,8 @@ This repository hosts the frontend website only (no backend API, no OAuth2 login
 | `/changelog` | `/en/changelog` | Public Gate 0A release notes (`0.2.0-beta.1`) |
 | `/dashboard` | `/en/dashboard` | Coming soon placeholder (no login or backend yet) |
 | `/invite` | `/en/invite` | HTTP `307` redirect on Vercel (+ static meta-refresh fallback) to Discord OAuth2 (`permissions=3230720`, no Administrator) |
-| `/privacy` | `/en/privacy` | **Owner-review draft** (`noindex, nofollow`, excluded from sitemap) |
-| `/terms` | `/en/terms` | **Owner-review draft** (`noindex, nofollow`, excluded from sitemap) |
+| `/privacy` | `/en/privacy` | **Hidden in production builds**; available locally via `npm run dev:drafts` (`noindex, nofollow`, excluded from sitemap) |
+| `/terms` | `/en/terms` | **Hidden in production builds**; available locally via `npm run dev:drafts` (`noindex, nofollow`, excluded from sitemap) |
 | `/404` | — | Custom twilight error page |
 
 ---
@@ -39,8 +39,14 @@ This repository hosts the frontend website only (no backend API, no OAuth2 login
 # Install dependencies (reproducible lockfile)
 npm ci
 
-# Start local dev server
+# Start local dev server (production parity: legal drafts hidden)
 npm run dev
+
+# Start local dev server WITH draft Privacy & Terms pages enabled for review
+npm run dev:drafts
+
+# Build WITH legal drafts (local verification only)
+npm run build:drafts
 
 # Quality checks (matching CI)
 npm run lint
@@ -73,7 +79,8 @@ npm run preview
 - **Install Command:** `npm ci`
 - **Build Command:** `npm run build`
 - **Output Directory:** `dist`
-- **Environment Variables:** None required *(optional `SITE_URL` if deploying to a different domain)*
+- **Environment Variables:** None required *(by default, `canonical`, `og:url`, `hreflang`, `sitemap-index.xml`, and `robots.txt` resolve automatically from `SITE_URL` → `VERCEL_PROJECT_PRODUCTION_URL` → `VERCEL_URL` → `https://sewy.vercel.app`)*
+- **Draft Legal Pages:** Leave `SHOW_LEGAL_DRAFTS` unset (or `false`) in Vercel so `/privacy` and `/terms` are **not generated** and **not linked from the footer** until approved.
 - **Production Branch:** `main`
 
 `vercel.json` defines temporary HTTP `307` redirects for `/invite` and `/en/invite` matching `DISCORD_INVITE_URL` in `src/config/site.ts`, verified automatically by `npm run check:links`.

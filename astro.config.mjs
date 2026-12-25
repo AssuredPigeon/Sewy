@@ -1,8 +1,9 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
+import { resolveSiteUrl } from './src/config/env.mjs';
 
-const site = process.env.SITE_URL || 'https://sewy.vercel.app';
+const site = resolveSiteUrl();
 
 const EXCLUDED_SITEMAP_PATHS = new Set([
   '/invite',

@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import { ExternalLink, AlertTriangle } from 'lucide-astro';
 import avatarImg from '@/assets/sewy-avatar.png';
-import { BOT_VERSION, GITHUB_BOT_URL, GITHUB_WEB_URL } from '@/config/site';
+import { BOT_VERSION, GITHUB_BOT_URL, GITHUB_WEB_URL, SHOW_LEGAL_DRAFTS } from '@/config/site';
 import { getDictionary, getLocalizedPath } from '@/i18n/utils';
 import type { Locale } from '@/i18n/types';
 
@@ -17,7 +17,7 @@ const homeHref = getLocalizedPath('/', locale);
 
 <footer class="mt-20 border-t border-[#9B6CFF]/20 bg-[#0C0919]">
   <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-    <div class="grid gap-10 md:grid-cols-4">
+    <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
       <!-- Brand column -->
       <div class="md:col-span-1">
         <a href={homeHref} class="inline-flex items-center gap-2.5">
@@ -32,7 +32,7 @@ const homeHref = getLocalizedPath('/', locale);
             loading="lazy"
           />
           <span class="font-display text-lg font-bold text-[#FFF7F0]">Sewy</span>
-          <span class="rounded-full border border-[#FFAA65]/40 bg-[#FFAA65]/15 px-2 py-0.5 text-[10px] font-bold text-[#FFAA65] uppercase">
+          <span class="shrink-0 whitespace-nowrap rounded-full border border-[#FFAA65]/40 bg-[#FFAA65]/15 px-2 py-0.5 text-[10px] font-bold text-[#FFAA65] uppercase">
             {BOT_VERSION}
           </span>
         </a>
@@ -120,35 +120,43 @@ const homeHref = getLocalizedPath('/', locale);
         </ul>
       </div>
 
-      <!-- Legal draft links -->
+      <!-- Legal status (drafts hidden in production builds) -->
       <div>
         <h2 class="font-display text-xs font-bold tracking-wider text-[#FFF7F0] uppercase">
-          {t.footer.legalCol}
+          {SHOW_LEGAL_DRAFTS ? t.footer.legalCol : locale === 'es' ? 'Legal' : 'Legal'}
         </h2>
-        <ul class="mt-4 space-y-2.5 text-sm">
-          <li>
-            <a
-              href={getLocalizedPath('/privacy', locale)}
-              class="inline-flex items-center gap-2 text-[#C9BEDB] transition-colors hover:text-[#62EAF2]"
-            >
-              <span>{t.footer.privacy}</span>
-              <span class="rounded border border-[#FFAA65]/35 px-1.5 py-0.5 text-[10px] font-semibold text-[#FFAA65]">
-                {t.footer.draftTag}
-              </span>
-            </a>
-          </li>
-          <li>
-            <a
-              href={getLocalizedPath('/terms', locale)}
-              class="inline-flex items-center gap-2 text-[#C9BEDB] transition-colors hover:text-[#62EAF2]"
-            >
-              <span>{t.footer.terms}</span>
-              <span class="rounded border border-[#FFAA65]/35 px-1.5 py-0.5 text-[10px] font-semibold text-[#FFAA65]">
-                {t.footer.draftTag}
-              </span>
-            </a>
-          </li>
-        </ul>
+        {SHOW_LEGAL_DRAFTS ? (
+          <ul class="mt-4 space-y-2.5 text-sm">
+            <li>
+              <a
+                href={getLocalizedPath('/privacy', locale)}
+                class="inline-flex items-center gap-2 text-[#C9BEDB] transition-colors hover:text-[#62EAF2]"
+              >
+                <span>{t.footer.privacy}</span>
+                <span class="rounded border border-[#FFAA65]/35 px-1.5 py-0.5 text-[10px] font-semibold text-[#FFAA65]">
+                  {t.footer.draftTag}
+                </span>
+              </a>
+            </li>
+            <li>
+              <a
+                href={getLocalizedPath('/terms', locale)}
+                class="inline-flex items-center gap-2 text-[#C9BEDB] transition-colors hover:text-[#62EAF2]"
+              >
+                <span>{t.footer.terms}</span>
+                <span class="rounded border border-[#FFAA65]/35 px-1.5 py-0.5 text-[10px] font-semibold text-[#FFAA65]">
+                  {t.footer.draftTag}
+                </span>
+              </a>
+            </li>
+          </ul>
+        ) : (
+          <p class="mt-4 rounded-xl border border-[#9B6CFF]/20 bg-[#100D20]/65 p-3 text-xs leading-relaxed text-[#C9BEDB]">
+            {locale === 'es'
+              ? 'Política de Privacidad y Términos del Servicio: en revisión, pendientes de publicación.'
+              : 'Privacy Policy & Terms of Service: under review, pending publication.'}
+          </p>
+        )}
       </div>
     </div>
 

@@ -6,7 +6,9 @@
   "description": "Official static website for Sewy — Discord music, voice command, transcription, and real-time translation bot (Beta).",
   "scripts": {
     "dev": "astro dev",
+    "dev:drafts": "node scripts/run-with-drafts.mjs dev",
     "build": "astro build",
+    "build:drafts": "node scripts/run-with-drafts.mjs build",
     "preview": "astro preview",
     "typecheck": "astro check && tsc --noEmit",
     "lint": "eslint .",

@@ -1,0 +1,27 @@
+---
+import PrivacyPage from '@/components/pages/PrivacyPage.astro';
+import TermsPage from '@/components/pages/TermsPage.astro';
+import { isLegalDraftsEnabled } from '@/config/env.mjs';
+import type { Locale } from '@/i18n/types';
+
+interface Props {
+  doc: 'privacy' | 'terms';
+  locale: Locale;
+}
+
+export function getStaticPaths() {
+  if (!isLegalDraftsEnabled()) {
+    return [];
+  }
+  return [
+    { params: { legalDraft: 'privacy' }, props: { doc: 'privacy', locale: 'es' } },
+    { params: { legalDraft: 'terms' }, props: { doc: 'terms', locale: 'es' } },
+    { params: { legalDraft: 'en/privacy' }, props: { doc: 'privacy', locale: 'en' } },
+    { params: { legalDraft: 'en/terms' }, props: { doc: 'terms', locale: 'en' } },
+  ];
+}
+
+const { doc, locale } = Astro.props;
+---
+
+{doc === 'privacy' ? <PrivacyPage locale={locale} /> : <TermsPage locale={locale} />}
