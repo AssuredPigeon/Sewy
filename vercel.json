@@ -13,6 +13,16 @@
       "source": "/en/invite",
       "destination": "https://discord.com/oauth2/authorize?client_id=1586113752711962767&scope=bot%20applications.commands&permissions=3230720&integration_type=0",
       "statusCode": 307
+    },
+    {
+      "source": "/discord",
+      "destination": "https://discord.gg/734c3vSQrq",
+      "statusCode": 307
+    },
+    {
+      "source": "/en/discord",
+      "destination": "https://discord.gg/734c3vSQrq",
+      "statusCode": 307
     }
   ],
   "headers": [

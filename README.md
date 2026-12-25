@@ -27,6 +27,7 @@ This repository hosts the frontend website only (no backend API, no OAuth2 login
 | `/changelog` | `/en/changelog` | Public Gate 0A release notes (`0.2.0-beta.1`) |
 | `/dashboard` | `/en/dashboard` | Coming soon placeholder (no login or backend yet) |
 | `/invite` | `/en/invite` | HTTP `307` redirect on Vercel (+ static meta-refresh fallback) to Discord OAuth2 (`permissions=3230720`, no Administrator) |
+| `/discord` | `/en/discord` | HTTP `307` redirect on Vercel (+ static meta-refresh fallback) to the official Sewy Community Discord server |
 | `/privacy` | `/en/privacy` | **Hidden in production builds**; available locally via `npm run dev:drafts` (`noindex, nofollow`, excluded from sitemap) |
 | `/terms` | `/en/terms` | **Hidden in production builds**; available locally via `npm run dev:drafts` (`noindex, nofollow`, excluded from sitemap) |
 | `/404` | — | Custom twilight error page |
@@ -79,11 +80,11 @@ npm run preview
 - **Install Command:** `npm ci`
 - **Build Command:** `npm run build`
 - **Output Directory:** `dist`
-- **Environment Variables:** None required *(by default, `canonical`, `og:url`, `hreflang`, `sitemap-index.xml`, and `robots.txt` resolve automatically from `SITE_URL` → `VERCEL_PROJECT_PRODUCTION_URL` → `VERCEL_URL` → `https://sewy.vercel.app`)*
+- **Environment Variables:** None required *(by default, `canonical`, `og:url`, `hreflang`, `sitemap-index.xml`, and `robots.txt` resolve automatically from `SITE_URL` → `VERCEL_PROJECT_PRODUCTION_URL` → `VERCEL_URL` → `https://sewybot.vercel.app`)*
 - **Draft Legal Pages:** Leave `SHOW_LEGAL_DRAFTS` unset (or `false`) in Vercel so `/privacy` and `/terms` are **not generated** and **not linked from the footer** until approved.
 - **Production Branch:** `main`
 
-`vercel.json` defines temporary HTTP `307` redirects for `/invite` and `/en/invite` matching `DISCORD_INVITE_URL` in `src/config/site.ts`, verified automatically by `npm run check:links`.
+`vercel.json` defines temporary HTTP `307` redirects for `/invite`, `/en/invite`, `/discord`, and `/en/discord`, matching `DISCORD_INVITE_URL` and `DISCORD_COMMUNITY_URL` in `src/config/site.ts`, verified automatically by `npm run check:links`.
 
 ### Preserving the Legacy GitHub Pages Invite Redirect
 

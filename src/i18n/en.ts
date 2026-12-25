@@ -22,6 +22,9 @@ export const en: SiteDictionary = {
       'Owner-review draft outlining the intended Terms of Service for Sewy during its Beta phase.',
     inviteTitle: 'Invite Sewy to Discord',
     inviteDesc: 'Add Sewy to your Discord server using the official authorization link.',
+    discordTitle: 'Join the official Sewy community',
+    discordDesc:
+      'Redirect to the official Sewy Discord server for support, updates, bug reports, and feature suggestions.',
     notFoundTitle: '404 — Track Not Found | Sewy',
     notFoundDesc: 'The requested page does not exist on the official Sewy website.',
   },
@@ -44,6 +47,7 @@ export const en: SiteDictionary = {
       'Sewy is a Discord bot built for music playback, voice commands, transcription, and real-time translation — designed for your server with privacy defaults and a character of its own.',
     ctaPrimary: 'Add to Discord',
     ctaSecondary: 'Explore commands',
+    ctaCommunity: 'Join the community',
     bannerAlt:
       'Illustration of Sewy, the grey-and-white tabby DJ cat with headphones and a mixer set against a twilight skyline.',
     avatarAlt: 'Official Sewy avatar, a tabby DJ cat with golden eyes and violet headphones.',
@@ -228,6 +232,40 @@ export const en: SiteDictionary = {
       },
     ],
   },
+  community: {
+    eyebrow: 'Community & support',
+    title: 'The official Sewy server',
+    subtitle:
+      'A direct place to get help, follow release announcements, report bugs, and share feature suggestions for the bot.',
+    cta: 'Join the community',
+    note: 'Official Discord server · Permanent invite to Sewy Community.',
+    items: [
+      {
+        icon: 'support',
+        title: 'Direct support',
+        description:
+          'Get help setting up Sewy, adjusting permissions, or using commands on your server.',
+      },
+      {
+        icon: 'updates',
+        title: 'Updates & news',
+        description:
+          'Follow Beta progress and announcements whenever new versions are ready.',
+      },
+      {
+        icon: 'bugs',
+        title: 'Bug reports',
+        description:
+          'Share any issue you run into so we can investigate and fix it faster.',
+      },
+      {
+        icon: 'ideas',
+        title: 'Suggestions',
+        description:
+          'Propose features, improvements, or commands you would love to see next.',
+      },
+    ],
+  },
   faq: {
     eyebrow: 'FAQ',
     title: 'Clear details before you invite',
@@ -254,7 +292,11 @@ export const en: SiteDictionary = {
       },
       {
         q: 'How can I follow Sewy’s updates and changes?',
-        a: 'Every notable update, improvement, and validation milestone is posted in the Updates section of this website.',
+        a: 'Every notable update, improvement, and validation milestone is posted in the Updates section of this website and inside our official server (/en/discord).',
+      },
+      {
+        q: 'Where can I get support or report a bug?',
+        a: 'Join the official Sewy community via /en/discord for setup help, bug reports, and feature suggestions.',
       },
     ],
   },
@@ -339,6 +381,12 @@ export const en: SiteDictionary = {
     fallbackBtn: 'Invite Sewy to my server',
     permsNote: 'Only the required permissions are requested (no Administrator permission).',
   },
+  discordPage: {
+    heading: 'Redirecting to Sewy Community…',
+    subtitle: 'If the redirect does not start automatically in a few seconds, use the button below.',
+    fallbackBtn: 'Join the community',
+    note: 'Official permanent invite for support, updates, bug reports, and suggestions.',
+  },
   notFound: {
     code: '404',
     title: 'That track is not in the queue',
@@ -362,5 +410,6 @@ export const en: SiteDictionary = {
     dashboard: 'Dashboard',
     commands: 'Commands',
     invite: 'Invite to Discord',
+    community: 'Join the community',
   },
 };

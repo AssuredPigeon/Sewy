@@ -16,6 +16,8 @@ export interface SiteDictionary {
     termsDesc: string;
     inviteTitle: string;
     inviteDesc: string;
+    discordTitle: string;
+    discordDesc: string;
     notFoundTitle: string;
     notFoundDesc: string;
   };
@@ -37,6 +39,7 @@ export interface SiteDictionary {
     description: string;
     ctaPrimary: string;
     ctaSecondary: string;
+    ctaCommunity: string;
     bannerAlt: string;
     avatarAlt: string;
     honestyNote: string;
@@ -100,6 +103,18 @@ export interface SiteDictionary {
     title: string;
     steps: Array<{ num: string; title: string; description: string; ctaLabel?: string; ctaHref?: string }>;
   };
+  community: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    cta: string;
+    note: string;
+    items: Array<{
+      icon: 'support' | 'updates' | 'bugs' | 'ideas';
+      title: string;
+      description: string;
+    }>;
+  };
   faq: {
     eyebrow: string;
     title: string;
@@ -154,6 +169,12 @@ export interface SiteDictionary {
     fallbackBtn: string;
     permsNote: string;
   };
+  discordPage: {
+    heading: string;
+    subtitle: string;
+    fallbackBtn: string;
+    note: string;
+  };
   notFound: {
     code: string;
     title: string;
@@ -176,5 +197,6 @@ export interface SiteDictionary {
     dashboard: string;
     commands: string;
     invite: string;
+    community: string;
   };
 }

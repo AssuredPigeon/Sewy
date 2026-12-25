@@ -7,7 +7,7 @@ export function resolveSiteUrl() {
     process.env.SITE_URL?.trim() ||
     process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim() ||
     process.env.VERCEL_URL?.trim() ||
-    'https://sewy.vercel.app';
+    'https://sewybot.vercel.app';
 
   const withProtocol = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
   return withProtocol.replace(/\/+$/, '');

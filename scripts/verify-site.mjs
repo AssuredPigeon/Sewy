@@ -16,26 +16,47 @@ if (!fs.existsSync(distDir)) {
   process.exit(1);
 }
 
-// 1. Verify single source of truth for DISCORD_INVITE_URL across site.ts and vercel.json
+// 1. Verify single source of truth for DISCORD_INVITE_URL and DISCORD_COMMUNITY_URL across site.ts and vercel.json
 const siteConfig = fs.readFileSync(siteConfigPath, 'utf8');
-const urlMatch = siteConfig.match(/DISCORD_INVITE_URL\s*=\s*['"]([^'"]+)['"]/s);
-if (!urlMatch) {
-  errors.push('Could not extract DISCORD_INVITE_URL from src/config/site.ts');
-} else {
-  const expectedUrl = urlMatch[1];
-  const vercelJson = JSON.parse(fs.readFileSync(vercelPath, 'utf8'));
-  const inviteRedirects = (vercelJson.redirects ?? []).filter(
-    (r) => r.source === '/invite' || r.source === '/en/invite',
-  );
-  if (inviteRedirects.length < 2) {
-    errors.push('vercel.json must define 307 redirects for both /invite and /en/invite');
+const vercelJson = JSON.parse(fs.readFileSync(vercelPath, 'utf8'));
+
+const redirectContracts = [
+  {
+    constName: 'DISCORD_INVITE_URL',
+    sources: ['/invite', '/en/invite'],
+  },
+  {
+    constName: 'DISCORD_COMMUNITY_URL',
+    sources: ['/discord', '/en/discord'],
+  },
+];
+
+for (const contract of redirectContracts) {
+  const regex = new RegExp(`${contract.constName}\\s*=\\s*['"]([^'"]+)['"]`, 's');
+  const urlMatch = siteConfig.match(regex);
+  if (!urlMatch) {
+    errors.push(`Could not extract ${contract.constName} from src/config/site.ts`);
+    continue;
   }
-  for (const redirect of inviteRedirects) {
+  const expectedUrl = urlMatch[1];
+  const matchedRedirects = (vercelJson.redirects ?? []).filter((r) =>
+    contract.sources.includes(r.source),
+  );
+  if (matchedRedirects.length !== contract.sources.length) {
+    errors.push(
+      `vercel.json must define 307 redirects for ${contract.sources.join(' and ')}`,
+    );
+  }
+  for (const redirect of matchedRedirects) {
     if (redirect.statusCode !== 307) {
-      errors.push(`Redirect ${redirect.source} must use statusCode 307 (got ${redirect.statusCode})`);
+      errors.push(
+        `Redirect ${redirect.source} must use statusCode 307 (got ${redirect.statusCode})`,
+      );
     }
     if (redirect.destination !== expectedUrl) {
-      errors.push(`Redirect ${redirect.source} destination drifts from DISCORD_INVITE_URL`);
+      errors.push(
+        `Redirect ${redirect.source} destination drifts from ${contract.constName}`,
+      );
     }
   }
 }
@@ -91,7 +112,7 @@ function walkHtml(dir) {
   return results;
 }
 
-const allowedVirtualRoutes = new Set(['/invite', '/en/invite']);
+const allowedVirtualRoutes = new Set(['/invite', '/en/invite', '/discord', '/en/discord']);
 const draftLegalRoutes = [
   'privacy/index.html',
   'terms/index.html',
@@ -169,5 +190,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `Site verification OK (drafts=${draftsEnabled}, site=${expectedSiteUrl}): ${htmlFiles.length} HTML pages, ${checkedRefs} internal references, invite 307 parity & SEO coherence verified.`,
+  `Site verification OK (drafts=${draftsEnabled}, site=${expectedSiteUrl}): ${htmlFiles.length} HTML pages, ${checkedRefs} internal references, invite & discord 307 parity & SEO coherence verified.`,
 );

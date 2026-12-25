@@ -12,6 +12,8 @@ export const GET: APIRoute = ({ site }) => {
     'Disallow: /en/terms',
     'Disallow: /invite',
     'Disallow: /en/invite',
+    'Disallow: /discord',
+    'Disallow: /en/discord',
     '',
     `Sitemap: ${baseUrl}/sitemap-index.xml`,
     '',

@@ -22,6 +22,9 @@ export const es: SiteDictionary = {
       'Borrador pendiente de revisión del titular con las condiciones de uso previstas para Sewy en fase Beta.',
     inviteTitle: 'Invitar a Sewy a Discord',
     inviteDesc: 'Añade a Sewy a tu servidor de Discord mediante el enlace oficial de autorización.',
+    discordTitle: 'Únete a la comunidad oficial de Sewy',
+    discordDesc:
+      'Redirección al servidor oficial de Discord de Sewy para soporte, novedades, reportes de fallos y sugerencias.',
     notFoundTitle: '404 — Pista no encontrada | Sewy',
     notFoundDesc: 'La ruta solicitada no existe en el sitio oficial de Sewy.',
   },
@@ -44,6 +47,7 @@ export const es: SiteDictionary = {
       'Sewy es un bot de Discord para música, comandos de voz, transcripción y traducción en tiempo real, pensado para acompañar tu servidor con privacidad por defecto y una personalidad propia.',
     ctaPrimary: 'Añadir a Discord',
     ctaSecondary: 'Explorar comandos',
+    ctaCommunity: 'Únete a la comunidad',
     bannerAlt:
       'Ilustración de Sewy, la gatita atigrada gris y blanca con audífonos y mezcladora de DJ frente a un cielo crepuscular.',
     avatarAlt: 'Avatar oficial de Sewy, gatita DJ con ojos dorados y audífonos violeta.',
@@ -228,6 +232,40 @@ export const es: SiteDictionary = {
       },
     ],
   },
+  community: {
+    eyebrow: 'Comunidad y soporte',
+    title: 'El servidor oficial de Sewy',
+    subtitle:
+      'Un espacio directo para recibir ayuda, enterarte de cada actualización, reportar fallos y proponer ideas para el bot.',
+    cta: 'Únete a la comunidad',
+    note: 'Servidor oficial en Discord · Invitación permanente a Sewy Community.',
+    items: [
+      {
+        icon: 'support',
+        title: 'Soporte directo',
+        description:
+          'Resuelve dudas sobre configuración, permisos o el uso de comandos en tu servidor.',
+      },
+      {
+        icon: 'updates',
+        title: 'Novedades y avisos',
+        description:
+          'Sigue los avances de la Beta y las notificaciones sobre nuevas versiones.',
+      },
+      {
+        icon: 'bugs',
+        title: 'Reportes de fallos',
+        description:
+          'Comparte cualquier problema que encuentres para ayudarnos a corregirlo más rápido.',
+      },
+      {
+        icon: 'ideas',
+        title: 'Sugerencias',
+        description:
+          'Propón funciones, mejoras o comandos que te gustaría ver en futuras actualizaciones.',
+      },
+    ],
+  },
   faq: {
     eyebrow: 'Preguntas frecuentes',
     title: 'Información clara antes de invitarlo',
@@ -254,7 +292,11 @@ export const es: SiteDictionary = {
       },
       {
         q: '¿Cómo puedo ver las novedades y cambios de Sewy?',
-        a: 'Publicamos cada avance relevante, mejora y estado de validación en la sección de Actualizaciones de este sitio.',
+        a: 'Publicamos cada avance relevante, mejora y estado de validación en la sección de Actualizaciones de este sitio y también en nuestro servidor oficial (/discord).',
+      },
+      {
+        q: '¿Dónde puedo pedir ayuda o reportar un problema?',
+        a: 'Únete a la comunidad oficial de Sewy a través de /discord. Allí atendemos dudas de soporte, reportes de fallos y sugerencias de nuevas funciones.',
       },
     ],
   },
@@ -339,6 +381,12 @@ export const es: SiteDictionary = {
     fallbackBtn: 'Invitar a Sewy a mi servidor',
     permsNote: 'Solo se solicitan los permisos necesarios (sin permiso de Administrador).',
   },
+  discordPage: {
+    heading: 'Redirigiendo a Sewy Community…',
+    subtitle: 'Si la redirección automática no comienza en unos segundos, usa el botón de abajo.',
+    fallbackBtn: 'Únete a la comunidad',
+    note: 'Invitación oficial permanente para soporte, novedades, reportes y sugerencias.',
+  },
   notFound: {
     code: '404',
     title: 'Esta pista no está en la cola',
@@ -362,5 +410,6 @@ export const es: SiteDictionary = {
     dashboard: 'Dashboard',
     commands: 'Comandos',
     invite: 'Invitar a Discord',
+    community: 'Únete a la comunidad',
   },
 };
