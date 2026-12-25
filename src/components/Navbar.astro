@@ -1,0 +1,207 @@
+---
+import { Image } from 'astro:assets';
+import { Menu, X, Globe, Sparkles } from 'lucide-astro';
+import avatarImg from '@/assets/sewy-avatar.png';
+import { getAlternateLocale, getDictionary, getLocalizedPath } from '@/i18n/utils';
+import type { Locale } from '@/i18n/types';
+
+interface Props {
+  locale: Locale;
+  currentPath: string;
+}
+
+const { locale, currentPath } = Astro.props;
+const t = getDictionary(locale);
+const altLocale = getAlternateLocale(locale);
+const normPath = currentPath.length > 1 ? currentPath.replace(/\/+$/, '') : '/';
+const altHref = normPath === '/404' ? (altLocale === 'en' ? '/en/' : '/') : getLocalizedPath(currentPath, altLocale);
+const homeHref = getLocalizedPath('/', locale);
+const featuresHref = `${homeHref}#features`;
+const commandsHref = getLocalizedPath('/commands', locale);
+const changelogHref = getLocalizedPath('/changelog', locale);
+const inviteHref = getLocalizedPath('/invite', locale);
+
+const navItems = [
+  { href: homeHref, label: t.nav.home, active: normPath === homeHref.replace(/\/$/, '') || (locale === 'es' && normPath === '/') },
+  { href: featuresHref, label: t.nav.features, active: false },
+  { href: commandsHref, label: t.nav.commands, active: normPath.endsWith('/commands') },
+  { href: changelogHref, label: t.nav.updates, active: normPath.endsWith('/changelog') },
+];
+---
+
+<header
+  class="sticky top-0 z-50 border-b border-[#9B6CFF]/20 bg-[#100D20]/90 backdrop-blur-md"
+>
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+    <!-- Brand -->
+    <a
+      href={homeHref}
+      class="group flex shrink-0 items-center gap-2.5 rounded-xl pr-2 transition-opacity hover:opacity-95"
+      aria-label="Sewy Home"
+    >
+      <div class="relative h-9 w-9 overflow-hidden rounded-full ring-2 ring-[#9B6CFF]/60 transition-transform duration-200 group-hover:scale-105">
+        <Image
+          src={avatarImg}
+          alt={t.hero.avatarAlt}
+          width={72}
+          height={72}
+          format="webp"
+          quality={85}
+          class="h-full w-full object-cover"
+          loading="eager"
+        />
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="font-display text-xl font-bold tracking-tight text-[#FFF7F0]">Sewy</span>
+        <span class="rounded-full border border-[#FFAA65]/40 bg-[#FFAA65]/15 px-2 py-0.5 text-[10px] font-bold tracking-wider text-[#FFAA65] uppercase">
+          Beta
+        </span>
+      </div>
+    </a>
+
+    <!-- Desktop nav -->
+    <nav class="hidden items-center gap-1 md:flex" aria-label="Primary navigation">
+      {navItems.map((item) => (
+        <a
+          href={item.href}
+          class={`rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
+            item.active
+              ? 'bg-[#231B42] text-[#62EAF2]'
+              : 'text-[#C9BEDB] hover:bg-[#1B1533] hover:text-[#FFF7F0]'
+          }`}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <!-- Desktop actions -->
+    <div class="hidden items-center gap-2.5 md:flex">
+      <a
+        href={altHref}
+        data-lang-switch={altLocale}
+        class="inline-flex items-center gap-1.5 rounded-lg border border-[#9B6CFF]/35 bg-[#1B1533] px-3 py-2 text-xs font-bold tracking-wide text-[#FFF7F0] transition-colors hover:border-[#62EAF2]/60 hover:text-[#62EAF2]"
+        aria-label={locale === 'es' ? 'Switch language to English' : 'Cambiar idioma a español'}
+      >
+        <Globe class="h-3.5 w-3.5" aria-hidden="true" />
+        <span>{t.nav.switchLabel}</span>
+      </a>
+      <a
+        href={inviteHref}
+        class="btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-bold whitespace-nowrap"
+      >
+        <Sparkles class="h-4 w-4" aria-hidden="true" />
+        <span>{t.nav.invite}</span>
+      </a>
+    </div>
+
+    <!-- Mobile controls -->
+    <div class="flex items-center gap-2 md:hidden">
+      <a
+        href={altHref}
+        data-lang-switch={altLocale}
+        class="inline-flex items-center gap-1 rounded-lg border border-[#9B6CFF]/35 bg-[#1B1533] px-2.5 py-2 text-xs font-bold text-[#FFF7F0]"
+        aria-label={locale === 'es' ? 'Switch language to English' : 'Cambiar idioma a español'}
+      >
+        <Globe class="h-3.5 w-3.5" aria-hidden="true" />
+        <span>{t.nav.switchLabel}</span>
+      </a>
+      <button
+        type="button"
+        id="mobile-menu-toggle"
+        class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#9B6CFF]/35 bg-[#1B1533] text-[#FFF7F0] hover:border-[#62EAF2]/60"
+        aria-expanded="false"
+        aria-controls="mobile-nav-panel"
+        aria-label={t.nav.openMenu}
+        data-open-label={t.nav.openMenu}
+        data-close-label={t.nav.closeMenu}
+      >
+        <Menu id="icon-menu-open" class="h-5 w-5" aria-hidden="true" />
+        <X id="icon-menu-close" class="hidden h-5 w-5" aria-hidden="true" />
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile menu panel -->
+  <div
+    id="mobile-nav-panel"
+    class="hidden border-t border-[#9B6CFF]/20 bg-[#100D20]/98 px-4 pt-3 pb-5 md:hidden"
+  >
+    <nav class="flex flex-col gap-1" aria-label="Mobile navigation">
+      {navItems.map((item) => (
+        <a
+          href={item.href}
+          class={`rounded-lg px-3 py-2.5 text-sm font-semibold ${
+            item.active
+              ? 'bg-[#231B42] text-[#62EAF2]'
+              : 'text-[#C9BEDB] hover:bg-[#1B1533] hover:text-[#FFF7F0]'
+          }`}
+        >
+          {item.label}
+        </a>
+      ))}
+      <a
+        href={getLocalizedPath('/dashboard', locale)}
+        class="rounded-lg px-3 py-2.5 text-sm font-semibold text-[#C9BEDB] hover:bg-[#1B1533] hover:text-[#FFF7F0]"
+      >
+        {t.nav.dashboard}
+      </a>
+      <a
+        href={inviteHref}
+        class="btn-primary mt-3 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold"
+      >
+        <Sparkles class="h-4 w-4" aria-hidden="true" />
+        <span>{t.nav.invite}</span>
+      </a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggleBtn = document.getElementById('mobile-menu-toggle');
+  const panel = document.getElementById('mobile-nav-panel');
+  const openIcon = document.getElementById('icon-menu-open');
+  const closeIcon = document.getElementById('icon-menu-close');
+
+  const setOpen = (open: boolean) => {
+    if (!toggleBtn || !panel || !openIcon || !closeIcon) return;
+    toggleBtn.setAttribute('aria-expanded', String(open));
+    toggleBtn.setAttribute(
+      'aria-label',
+      open ? (toggleBtn.dataset.closeLabel ?? 'Close menu') : (toggleBtn.dataset.openLabel ?? 'Open menu'),
+    );
+    panel.classList.toggle('hidden', !open);
+    openIcon.classList.toggle('hidden', open);
+    closeIcon.classList.toggle('hidden', !open);
+  };
+
+  toggleBtn?.addEventListener('click', () => {
+    const expanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+    setOpen(!expanded);
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && toggleBtn?.getAttribute('aria-expanded') === 'true') {
+      setOpen(false);
+      toggleBtn.focus();
+    }
+  });
+
+  panel?.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => setOpen(false));
+  });
+
+  // Persist explicit user language choice without ever overriding an explicit URL path.
+  document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]').forEach((link) => {
+    link.addEventListener('click', () => {
+      const targetLang = link.dataset.langSwitch;
+      if (targetLang === 'es' || targetLang === 'en') {
+        try {
+          window.localStorage.setItem('sewy_lang', targetLang);
+        } catch {
+          // Ignore storage errors (private browsing / disabled storage).
+        }
+      }
+    });
+  });
+</script>

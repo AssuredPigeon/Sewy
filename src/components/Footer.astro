@@ -1,0 +1,160 @@
+---
+import { Image } from 'astro:assets';
+import { ExternalLink, AlertTriangle } from 'lucide-astro';
+import avatarImg from '@/assets/sewy-avatar.png';
+import { BOT_VERSION, GITHUB_BOT_URL, GITHUB_WEB_URL } from '@/config/site';
+import { getDictionary, getLocalizedPath } from '@/i18n/utils';
+import type { Locale } from '@/i18n/types';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+const homeHref = getLocalizedPath('/', locale);
+---
+
+<footer class="mt-20 border-t border-[#9B6CFF]/20 bg-[#0C0919]">
+  <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+    <div class="grid gap-10 md:grid-cols-4">
+      <!-- Brand column -->
+      <div class="md:col-span-1">
+        <a href={homeHref} class="inline-flex items-center gap-2.5">
+          <Image
+            src={avatarImg}
+            alt={t.hero.avatarAlt}
+            width={64}
+            height={64}
+            format="webp"
+            quality={80}
+            class="h-8 w-8 rounded-full object-cover ring-2 ring-[#9B6CFF]/50"
+            loading="lazy"
+          />
+          <span class="font-display text-lg font-bold text-[#FFF7F0]">Sewy</span>
+          <span class="rounded-full border border-[#FFAA65]/40 bg-[#FFAA65]/15 px-2 py-0.5 text-[10px] font-bold text-[#FFAA65] uppercase">
+            {BOT_VERSION}
+          </span>
+        </a>
+        <p class="mt-3 text-sm leading-relaxed text-[#C9BEDB]">{t.footer.tagline}</p>
+        <p class="mt-3 flex items-start gap-2 rounded-lg border border-[#FFAA65]/25 bg-[#FFAA65]/8 p-2.5 text-xs leading-relaxed text-[#FFAA65]">
+          <AlertTriangle class="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>{t.footer.betaNotice}</span>
+        </p>
+      </div>
+
+      <!-- Product links -->
+      <div>
+        <h2 class="font-display text-xs font-bold tracking-wider text-[#FFF7F0] uppercase">
+          {t.footer.productCol}
+        </h2>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          <li>
+            <a href={homeHref} class="text-[#C9BEDB] transition-colors hover:text-[#62EAF2]">
+              {t.nav.home}
+            </a>
+          </li>
+          <li>
+            <a
+              href={getLocalizedPath('/commands', locale)}
+              class="text-[#C9BEDB] transition-colors hover:text-[#62EAF2]"
+            >
+              {t.footer.commands}
+            </a>
+          </li>
+          <li>
+            <a
+              href={getLocalizedPath('/dashboard', locale)}
+              class="text-[#C9BEDB] transition-colors hover:text-[#62EAF2]"
+            >
+              {t.footer.dashboard}
+            </a>
+          </li>
+          <li>
+            <a
+              href={getLocalizedPath('/invite', locale)}
+              class="text-[#FF5C9C] transition-colors hover:text-[#FFAA65]"
+            >
+              {t.footer.invite}
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Resources links -->
+      <div>
+        <h2 class="font-display text-xs font-bold tracking-wider text-[#FFF7F0] uppercase">
+          {t.footer.resourcesCol}
+        </h2>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          <li>
+            <a
+              href={getLocalizedPath('/changelog', locale)}
+              class="text-[#C9BEDB] transition-colors hover:text-[#62EAF2]"
+            >
+              {t.footer.changelog}
+            </a>
+          </li>
+          <li>
+            <a
+              href={GITHUB_BOT_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 text-[#C9BEDB] transition-colors hover:text-[#62EAF2]"
+            >
+              <span>{t.footer.botRepo}</span>
+              <ExternalLink class="h-3 w-3" aria-hidden="true" />
+            </a>
+          </li>
+          <li>
+            <a
+              href={GITHUB_WEB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 text-[#C9BEDB] transition-colors hover:text-[#62EAF2]"
+            >
+              <span>{t.footer.webRepo}</span>
+              <ExternalLink class="h-3 w-3" aria-hidden="true" />
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Legal draft links -->
+      <div>
+        <h2 class="font-display text-xs font-bold tracking-wider text-[#FFF7F0] uppercase">
+          {t.footer.legalCol}
+        </h2>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          <li>
+            <a
+              href={getLocalizedPath('/privacy', locale)}
+              class="inline-flex items-center gap-2 text-[#C9BEDB] transition-colors hover:text-[#62EAF2]"
+            >
+              <span>{t.footer.privacy}</span>
+              <span class="rounded border border-[#FFAA65]/35 px-1.5 py-0.5 text-[10px] font-semibold text-[#FFAA65]">
+                {t.footer.draftTag}
+              </span>
+            </a>
+          </li>
+          <li>
+            <a
+              href={getLocalizedPath('/terms', locale)}
+              class="inline-flex items-center gap-2 text-[#C9BEDB] transition-colors hover:text-[#62EAF2]"
+            >
+              <span>{t.footer.terms}</span>
+              <span class="rounded border border-[#FFAA65]/35 px-1.5 py-0.5 text-[10px] font-semibold text-[#FFAA65]">
+                {t.footer.draftTag}
+              </span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-10 flex flex-col items-start justify-between gap-3 border-t border-[#9B6CFF]/15 pt-6 text-xs text-[#C9BEDB]/80 sm:flex-row sm:items-center">
+      <p>{t.footer.copyright}</p>
+      <p class="font-mono text-[11px] text-[#9B6CFF]">Astro · TypeScript · Tailwind CSS</p>
+    </div>
+  </div>
+</footer>
