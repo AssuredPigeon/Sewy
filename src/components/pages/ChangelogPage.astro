@@ -1,0 +1,187 @@
+---
+import { ExternalLink, CheckCircle2, AlertTriangle, GitCommitHorizontal } from 'lucide-astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { GITHUB_BOT_URL } from '@/config/site';
+import { getDictionary, getLocalizedPath } from '@/i18n/utils';
+import type { Locale } from '@/i18n/types';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+
+const releases =
+  locale === 'es'
+    ? [
+        {
+          version: '0.2.0-beta.1',
+          tag: 'Gate 0A · Beta',
+          status: 'beta' as const,
+          summary:
+            'Refactorización principal de concurrencia, cola única de Whisper, privacidad por defecto, 61 pruebas automatizadas y CI en GitHub Actions.',
+          sections: [
+            {
+              title: 'Añadido',
+              items: [
+                'VoiceSessionManager centralizado: separación de locks por servidor, reconciliación tri-estado de VoiceClient, propiedad exclusiva de AudioSink, arbitraje de reproducción (música sobre TTS), desconexiones diferidas y cierre drenado (aclose()).',
+                'STTQueueManager centralizado: instancia única lazy de Whisper, ejecución serializada en 1 worker, control de cola, descarte de peticiones obsoletas e histéresis de sobrecarga.',
+                '61 pruebas automatizadas de regresión (T1–T17 y R01–R25) y flujo de GitHub Actions para Python 3.10 y 3.11 con aiosqlite y Flask reales.',
+                'Comando /translate history_optin para activar o revocar y purgar el historial de traducción.',
+                'Documentación pública en inglés: ARCHITECTURE, VOICE_PROCESSING, BENCHMARKS, TESTING, SECURITY y ROADMAP.',
+              ],
+            },
+            {
+              title: 'Mejorado y endurecido',
+              items: [
+                'DiscordAudioSink y TranslatorAudioSink ahora exigen autorización explícita (conjunto vacío = no capturar a nadie) y límites de buffer en bytes.',
+                'Migraciones atómicas en SQLite (isolation_level=None, BEGIN IMMEDIATE, PRAGMA user_version = 1, Política B y validación estricta de flags).',
+                'Endpoint interno /transcription limitado a loopback (127.0.0.1:5050), autenticación por token compartido (X-Transcription-Token vía hmac.compare_digest), límites de 16 KB / 300 caracteres, lista blanca de intenciones e idempotencia.',
+                'Eliminación de transcripciones literales de los logs operativos y limpieza de WAV/MP3 temporales en bloques finally.',
+              ],
+            },
+            {
+              title: 'Pendiente de validación',
+              items: [
+                'Pruebas en vivo de cifrado DAVE (E2EE) de Discord para envío y recepción de audio.',
+                'Validación funcional completa en servidor real y benchmarks comparativos finales en ARM64.',
+              ],
+            },
+          ],
+        },
+        {
+          version: '0.1.0',
+          tag: 'Línea base',
+          status: 'archive' as const,
+          summary:
+            'Versión inicial del bot de Discord con música (YouTube/Spotify), caché LRU, comandos de voz con Whisper, servidor Flask y módulo de traducción.',
+          sections: [],
+        },
+      ]
+    : [
+        {
+          version: '0.2.0-beta.1',
+          tag: 'Gate 0A · Beta',
+          status: 'beta' as const,
+          summary:
+            'Major concurrency refactor, single-instance Whisper queue, privacy-by-default persistence, 61 regression tests, and GitHub Actions CI.',
+          sections: [
+            {
+              title: 'Added',
+              items: [
+                'Centralized VoiceSessionManager: per-guild lock separation, tri-state VoiceClient reconciliation, exclusive AudioSink ownership, playback arbitration (music over TTS), deferred disconnects, and drained aclose().',
+                'Centralized STTQueueManager: single lazy Whisper instance, strictly serialized 1-worker execution, bounded queue admission, staleness checks, and overload hysteresis.',
+                '61 automated regression tests (T1–T17 and R01–R25) and GitHub Actions workflow on Python 3.10 and 3.11 with real aiosqlite and Flask.',
+                '/translate history_optin command to opt in or revoke & purge stored translation history.',
+                'Public English engineering docs: ARCHITECTURE, VOICE_PROCESSING, BENCHMARKS, TESTING, SECURITY, and ROADMAP.',
+              ],
+            },
+            {
+              title: 'Hardened & changed',
+              items: [
+                'DiscordAudioSink and TranslatorAudioSink enforce explicit user allow-lists (empty set captures nobody) and bounded byte buffers.',
+                'Atomic SQLite migrations (isolation_level=None, BEGIN IMMEDIATE, PRAGMA user_version = 1, Policy B purge, and strict flag validation).',
+                'Loopback-only /transcription endpoint (127.0.0.1:5050) with fail-closed shared-token auth (X-Transcription-Token via hmac.compare_digest), 16 KB / 300-char caps, intent allow-list, and idempotency ledger.',
+                'Removed literal speech transcripts from operational logs and guaranteed temp WAV/MP3 cleanup in finally blocks.',
+              ],
+            },
+            {
+              title: 'Pending validation',
+              items: [
+                'Live Discord DAVE (E2EE) outbound playback and inbound voice-receive tests.',
+                'Full live Discord server verification and controlled head-to-head ARM64 benchmarks.',
+              ],
+            },
+          ],
+        },
+        {
+          version: '0.1.0',
+          tag: 'Baseline',
+          status: 'archive' as const,
+          summary:
+            'Initial Discord bot featuring YouTube/Spotify playback, LRU caching, Whisper voice commands, Flask transcription endpoint, and real-time translation module.',
+          sections: [],
+        },
+      ];
+---
+
+<BaseLayout
+  locale={locale}
+  title={t.meta.changelogTitle}
+  description={t.meta.changelogDesc}
+  canonicalPath={getLocalizedPath('/changelog', locale)}
+>
+  <section class="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8">
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div>
+        <p class="font-mono text-xs font-semibold tracking-widest text-[#62EAF2] uppercase">
+          {t.changelogPage.eyebrow}
+        </p>
+        <h1 class="mt-2 font-display text-4xl font-extrabold tracking-tight text-[#FFF7F0]">
+          {t.changelogPage.title}
+        </h1>
+        <p class="mt-3 max-w-2xl text-sm leading-relaxed text-[#C9BEDB] sm:text-base">
+          {t.changelogPage.subtitle}
+        </p>
+      </div>
+      <a
+        href={GITHUB_BOT_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn-secondary inline-flex w-fit items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold whitespace-nowrap"
+      >
+        <span>{t.changelogPage.viewRepo}</span>
+        <ExternalLink class="h-3.5 w-3.5" aria-hidden="true" />
+      </a>
+    </div>
+
+    <div class="mt-10 space-y-6">
+      {releases.map((rel) => (
+        <article class="sewy-panel rounded-3xl p-6 sm:p-8">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="inline-flex items-center gap-1.5 font-mono text-lg font-bold text-[#FFF7F0]">
+              <GitCommitHorizontal class="h-5 w-5 text-[#9B6CFF]" aria-hidden="true" />
+              <span>v{rel.version}</span>
+            </span>
+            <span
+              class={`rounded-full px-3 py-0.5 text-xs font-bold ${
+                rel.status === 'beta'
+                  ? 'border border-[#FFAA65]/40 bg-[#FFAA65]/15 text-[#FFAA65]'
+                  : 'border border-[#9B6CFF]/30 bg-[#9B6CFF]/12 text-[#C9BEDB]'
+              }`}
+            >
+              {rel.tag}
+            </span>
+          </div>
+          <p class="mt-3 text-sm leading-relaxed text-[#C9BEDB] sm:text-base">{rel.summary}</p>
+
+          {rel.sections.length > 0 && (
+            <div class="mt-6 space-y-5 border-t border-[#9B6CFF]/15 pt-5">
+              {rel.sections.map((section, sIdx) => (
+                <div>
+                  <h2 class="flex items-center gap-2 font-display text-sm font-bold tracking-wide text-[#FFF7F0] uppercase">
+                    {sIdx === 2 ? (
+                      <AlertTriangle class="h-4 w-4 text-[#FFAA65]" aria-hidden="true" />
+                    ) : (
+                      <CheckCircle2 class="h-4 w-4 text-[#62EAF2]" aria-hidden="true" />
+                    )}
+                    <span>{section.title}</span>
+                  </h2>
+                  <ul class="mt-2.5 space-y-2 text-sm leading-relaxed text-[#C9BEDB]">
+                    {section.items.map((item) => (
+                      <li class="flex items-start gap-2.5">
+                        <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#9B6CFF]" aria-hidden="true"></span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          )}
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
