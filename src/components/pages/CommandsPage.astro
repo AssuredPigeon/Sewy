@@ -1,0 +1,392 @@
+---
+import { Search, Copy, Check, Mic, AlertTriangle, CheckCircle2, Shield } from 'lucide-astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { BOT_COMMANDS, CATEGORY_ORDER, VOICE_PHRASES } from '@/data/commands';
+import { getDictionary, getLocalizedPath } from '@/i18n/utils';
+import type { Locale } from '@/i18n/types';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+const totalCount = BOT_COMMANDS.length;
+const categoryCounts = CATEGORY_ORDER.reduce(
+  (acc, cat) => {
+    acc[cat] = BOT_COMMANDS.filter((c) => c.category === cat).length;
+    return acc;
+  },
+  {} as Record<string, number>,
+);
+---
+
+<BaseLayout
+  locale={locale}
+  title={t.meta.commandsTitle}
+  description={t.meta.commandsDesc}
+  canonicalPath={getLocalizedPath('/commands', locale)}
+>
+  <section class="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
+    <!-- Header -->
+    <div class="max-w-3xl">
+      <p class="font-mono text-xs font-semibold tracking-widest text-[#62EAF2] uppercase">
+        {t.commandsPage.eyebrow}
+      </p>
+      <h1 class="mt-2 font-display text-4xl font-extrabold tracking-tight text-[#FFF7F0] sm:text-5xl">
+        {t.commandsPage.title}
+      </h1>
+      <p class="mt-3 text-sm leading-relaxed text-[#C9BEDB] sm:text-base">
+        {t.commandsPage.subtitle}
+      </p>
+    </div>
+
+    <!-- Search & Filters -->
+    <div
+      class="sewy-panel mt-8 rounded-3xl p-5 sm:p-6"
+      data-commands-app
+      data-total={totalCount}
+      data-count-template={t.commandsPage.showingCount}
+      data-copy-label={t.commandsPage.copyBtn}
+      data-copied-label={t.commandsPage.copiedMsg}
+    >
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="relative flex-1">
+          <Search
+            class="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#9B6CFF]"
+            aria-hidden="true"
+          />
+          <label for="cmd-search" class="sr-only">{t.commandsPage.searchPlaceholder}</label>
+          <input
+            id="cmd-search"
+            data-cmd-search
+            type="search"
+            placeholder={t.commandsPage.searchPlaceholder}
+            class="w-full rounded-xl border border-[#9B6CFF]/30 bg-[#100D20] py-2.5 pr-4 pl-10 text-sm text-[#FFF7F0] placeholder-[#C9BEDB]/55 transition-colors focus:border-[#62EAF2] focus:outline-none"
+          />
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Status filter">
+          <button
+            type="button"
+            data-status-filter="all"
+            class="status-pill rounded-lg border border-[#62EAF2]/60 bg-[#62EAF2]/15 px-3 py-2 text-xs font-bold text-[#62EAF2]"
+          >
+            {t.commandsPage.allStatuses}
+          </button>
+          <button
+            type="button"
+            data-status-filter="beta"
+            class="status-pill rounded-lg border border-[#9B6CFF]/25 bg-[#100D20] px-3 py-2 text-xs font-semibold text-[#C9BEDB] hover:border-[#62EAF2]/45 hover:text-[#FFF7F0]"
+          >
+            {t.commandsPage.statusBeta}
+          </button>
+          <button
+            type="button"
+            data-status-filter="dave_pending"
+            class="status-pill rounded-lg border border-[#9B6CFF]/25 bg-[#100D20] px-3 py-2 text-xs font-semibold text-[#C9BEDB] hover:border-[#FFAA65]/55 hover:text-[#FFAA65]"
+          >
+            {t.commandsPage.statusDave}
+          </button>
+        </div>
+      </div>
+
+      <!-- Category Pills -->
+      <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="Category filter">
+        <button
+          type="button"
+          data-cat-filter="all"
+          class="cat-pill rounded-full border border-[#FF5C9C]/65 bg-[#FF5C9C]/20 px-3.5 py-1.5 text-xs font-bold text-[#FFF7F0]"
+        >
+          {t.commandsPage.allCategories} ({totalCount})
+        </button>
+        {CATEGORY_ORDER.map((cat) => (
+          <button
+            type="button"
+            data-cat-filter={cat}
+            class="cat-pill rounded-full border border-[#9B6CFF]/25 bg-[#100D20] px-3.5 py-1.5 text-xs font-semibold text-[#C9BEDB] hover:border-[#9B6CFF]/60 hover:text-[#FFF7F0]"
+          >
+            {t.commandsPage.categories[cat].label} ({categoryCounts[cat]})
+          </button>
+        ))}
+      </div>
+
+      <p
+        data-cmd-count
+        aria-live="polite"
+        class="mt-4 font-mono text-xs text-[#C9BEDB]"
+      >
+        {t.commandsPage.showingCount.replace('{shown}', String(totalCount)).replace('{total}', String(totalCount))}
+      </p>
+    </div>
+
+    <!-- Command Cards -->
+    <div class="mt-8 grid gap-4 md:grid-cols-2" data-cmd-grid>
+      {BOT_COMMANDS.map((cmd) => {
+        const isBeta = cmd.status === 'beta';
+        const searchBlob = [
+          cmd.name,
+          cmd.category,
+          t.commandsPage.categories[cmd.category].label,
+          cmd.description.es,
+          cmd.description.en,
+          cmd.params.map((p) => `${p.name} ${p.description.es} ${p.description.en}`).join(' '),
+        ]
+          .join(' ')
+          .toLowerCase();
+        return (
+          <article
+            class="sewy-panel flex flex-col justify-between rounded-2xl p-5"
+            data-cmd-card
+            data-category={cmd.category}
+            data-status={cmd.status}
+            data-search={searchBlob}
+          >
+            <div>
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <code class="font-mono text-base font-bold text-[#62EAF2] sm:text-lg">
+                    {cmd.name}
+                  </code>
+                  <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                    <span class="rounded-full border border-[#9B6CFF]/30 bg-[#9B6CFF]/12 px-2 py-0.5 text-[10px] font-semibold text-[#C9BEDB]">
+                      {t.commandsPage.categories[cmd.category].label}
+                    </span>
+                    <span
+                      class={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        isBeta
+                          ? 'bg-[#62EAF2]/12 text-[#62EAF2]'
+                          : 'bg-[#FFAA65]/12 text-[#FFAA65]'
+                      }`}
+                    >
+                      {isBeta ? (
+                        <CheckCircle2 class="h-2.5 w-2.5" aria-hidden="true" />
+                      ) : (
+                        <AlertTriangle class="h-2.5 w-2.5" aria-hidden="true" />
+                      )}
+                      <span>{isBeta ? t.commandsPage.statusBeta : t.commandsPage.statusDave}</span>
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  data-copy-cmd={cmd.example}
+                  class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#9B6CFF]/30 bg-[#100D20] px-2.5 py-1.5 text-[11px] font-semibold text-[#C9BEDB] transition-colors hover:border-[#62EAF2]/60 hover:text-[#62EAF2]"
+                  aria-label={`${t.commandsPage.copyBtn} ${cmd.name}`}
+                >
+                  <Copy data-copy-icon class="h-3.5 w-3.5" aria-hidden="true" />
+                  <Check data-check-icon class="hidden h-3.5 w-3.5 text-[#62EAF2]" aria-hidden="true" />
+                  <span data-copy-text>{t.commandsPage.copyBtn}</span>
+                </button>
+              </div>
+
+              <p class="mt-3 text-sm leading-relaxed text-[#FFF7F0]/90">
+                {cmd.description[locale]}
+              </p>
+
+              <!-- Parameters -->
+              <div class="mt-4">
+                <p class="font-mono text-[10px] font-semibold tracking-wider text-[#9B6CFF] uppercase">
+                  {t.commandsPage.paramsLabel}
+                </p>
+                {cmd.params.length === 0 ? (
+                  <p class="mt-1 text-xs text-[#C9BEDB]/75">{t.commandsPage.noParams}</p>
+                ) : (
+                  <ul class="mt-1.5 space-y-1.5">
+                    {cmd.params.map((p) => (
+                      <li class="flex flex-wrap items-baseline gap-1.5 rounded-lg bg-[#100D20]/65 px-2.5 py-1.5 text-xs">
+                        <code class="font-mono font-semibold text-[#FF5C9C]">{p.name}</code>
+                        <span class="font-mono text-[10px] text-[#C9BEDB]/75">({p.type})</span>
+                        <span
+                          class={`rounded px-1 py-0.5 text-[9px] font-bold uppercase ${
+                            p.required
+                              ? 'bg-[#FF5C9C]/15 text-[#FF5C9C]'
+                              : 'bg-[#9B6CFF]/15 text-[#C9BEDB]'
+                          }`}
+                        >
+                          {p.required ? t.commandsPage.requiredBadge : t.commandsPage.optionalBadge}
+                        </span>
+                        <span class="text-[#C9BEDB]">— {p.description[locale]}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+
+            <div class="mt-4 space-y-2 border-t border-[#9B6CFF]/15 pt-3 text-xs">
+              <div>
+                <span class="font-mono text-[10px] font-semibold tracking-wider text-[#9B6CFF] uppercase">
+                  {t.commandsPage.exampleLabel}:
+                </span>
+                <code class="ml-1.5 break-all rounded bg-[#100D20] px-1.5 py-0.5 font-mono text-[11px] text-[#FFF7F0]">
+                  {cmd.example}
+                </code>
+              </div>
+              <div class="flex items-start gap-1.5 text-[#C9BEDB]">
+                <Shield class="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#62EAF2]" aria-hidden="true" />
+                <span>
+                  <strong class="text-[#FFF7F0]/90">{t.commandsPage.permissionsLabel}:</strong>{' '}
+                  {cmd.permissions[locale]}
+                </span>
+              </div>
+              {cmd.limitations && (
+                <p class="rounded-lg border border-[#FFAA65]/25 bg-[#FFAA65]/8 px-2.5 py-1.5 text-[11px] leading-relaxed text-[#FFAA65]">
+                  <strong>{t.commandsPage.limitationsLabel}:</strong> {cmd.limitations[locale]}
+                </p>
+              )}
+            </div>
+          </article>
+        );
+      })}
+    </div>
+
+    <!-- Empty state -->
+    <div
+      data-cmd-empty
+      class="sewy-panel mt-8 hidden rounded-2xl p-10 text-center text-sm text-[#C9BEDB]"
+    >
+      {t.commandsPage.noResults}
+    </div>
+
+    <!-- Spoken voice phrases reference -->
+    <section class="sewy-panel mt-14 rounded-3xl p-6 sm:p-8" aria-labelledby="voice-phrases-heading">
+      <div class="flex items-start gap-3">
+        <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FF5C9C]/15 text-[#FF5C9C]">
+          <Mic class="h-5 w-5" aria-hidden="true" />
+        </span>
+        <div>
+          <h2 id="voice-phrases-heading" class="font-display text-2xl font-bold text-[#FFF7F0]">
+            {t.commandsPage.voicePhrasesTitle}
+          </h2>
+          <p class="mt-1 text-sm text-[#C9BEDB]">{t.commandsPage.voicePhrasesSubtitle}</p>
+        </div>
+      </div>
+
+      <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {VOICE_PHRASES.map((vp) => (
+          <div class="rounded-xl border border-[#9B6CFF]/20 bg-[#100D20]/70 p-3.5">
+            <p class="font-mono text-xs font-semibold text-[#FFF7F0]">{vp.phrase}</p>
+            <p class="mt-1.5 text-xs text-[#C9BEDB]">{vp.action[locale]}</p>
+            <code class="mt-2 inline-block rounded bg-[#62EAF2]/12 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#62EAF2]">
+              {vp.intent}
+            </code>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <p class="mt-6 text-center text-xs text-[#C9BEDB]/80">{t.commandsPage.excludedNote}</p>
+  </section>
+</BaseLayout>
+
+<script>
+  const app = document.querySelector<HTMLElement>('[data-commands-app]');
+  if (app) {
+    const searchInput = app.querySelector<HTMLInputElement>('[data-cmd-search]');
+    const catButtons = app.querySelectorAll<HTMLButtonElement>('[data-cat-filter]');
+    const statusButtons = app.querySelectorAll<HTMLButtonElement>('[data-status-filter]');
+    const countEl = app.querySelector<HTMLElement>('[data-cmd-count]');
+    const cards = document.querySelectorAll<HTMLElement>('[data-cmd-card]');
+    const emptyEl = document.querySelector<HTMLElement>('[data-cmd-empty]');
+
+    const total = Number(app.dataset.total ?? cards.length);
+    const template = app.dataset.countTemplate ?? 'Showing {shown} of {total}';
+    const copyLabel = app.dataset.copyLabel ?? 'Copy';
+    const copiedLabel = app.dataset.copiedLabel ?? 'Copied';
+
+    let activeCategory = 'all';
+    let activeStatus = 'all';
+    let query = '';
+
+    const applyFilters = () => {
+      let shown = 0;
+      cards.forEach((card) => {
+        const catOk = activeCategory === 'all' || card.dataset.category === activeCategory;
+        const statusOk = activeStatus === 'all' || card.dataset.status === activeStatus;
+        const text = card.dataset.search ?? '';
+        const queryOk = query === '' || text.includes(query);
+        const visible = catOk && statusOk && queryOk;
+        card.classList.toggle('hidden', !visible);
+        if (visible) shown += 1;
+      });
+      if (countEl) {
+        countEl.textContent = template
+          .replace('{shown}', String(shown))
+          .replace('{total}', String(total));
+      }
+      emptyEl?.classList.toggle('hidden', shown > 0);
+    };
+
+    const updateCatStyles = () => {
+      catButtons.forEach((btn) => {
+        const active = btn.dataset.catFilter === activeCategory;
+        btn.classList.toggle('border-[#FF5C9C]/65', active);
+        btn.classList.toggle('bg-[#FF5C9C]/20', active);
+        btn.classList.toggle('text-[#FFF7F0]', active);
+        btn.classList.toggle('font-bold', active);
+        btn.classList.toggle('border-[#9B6CFF]/25', !active);
+        btn.classList.toggle('bg-[#100D20]', !active);
+        btn.classList.toggle('text-[#C9BEDB]', !active);
+      });
+    };
+
+    const updateStatusStyles = () => {
+      statusButtons.forEach((btn) => {
+        const active = btn.dataset.statusFilter === activeStatus;
+        btn.classList.toggle('border-[#62EAF2]/60', active);
+        btn.classList.toggle('bg-[#62EAF2]/15', active);
+        btn.classList.toggle('text-[#62EAF2]', active);
+        btn.classList.toggle('font-bold', active);
+        btn.classList.toggle('border-[#9B6CFF]/25', !active);
+        btn.classList.toggle('bg-[#100D20]', !active);
+        btn.classList.toggle('text-[#C9BEDB]', !active);
+      });
+    };
+
+    searchInput?.addEventListener('input', () => {
+      query = searchInput.value.trim().toLowerCase();
+      applyFilters();
+    });
+
+    catButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.dataset.catFilter ?? 'all';
+        updateCatStyles();
+        applyFilters();
+      });
+    });
+
+    statusButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeStatus = btn.dataset.statusFilter ?? 'all';
+        updateStatusStyles();
+        applyFilters();
+      });
+    });
+
+    // Copy buttons
+    document.querySelectorAll<HTMLButtonElement>('[data-copy-cmd]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const text = btn.dataset.copyCmd ?? '';
+        const copyIcon = btn.querySelector<SVGElement>('[data-copy-icon]');
+        const checkIcon = btn.querySelector<SVGElement>('[data-check-icon]');
+        const label = btn.querySelector<HTMLElement>('[data-copy-text]');
+        try {
+          await navigator.clipboard.writeText(text);
+          copyIcon?.classList.add('hidden');
+          checkIcon?.classList.remove('hidden');
+          if (label) label.textContent = copiedLabel;
+          window.setTimeout(() => {
+            copyIcon?.classList.remove('hidden');
+            checkIcon?.classList.add('hidden');
+            if (label) label.textContent = copyLabel;
+          }, 1600);
+        } catch {
+          // Clipboard API unavailable; ignore gracefully.
+        }
+      });
+    });
+  }
+</script>

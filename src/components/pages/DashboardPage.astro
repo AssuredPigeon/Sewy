@@ -1,0 +1,74 @@
+---
+import { LayoutDashboard, Clock, ArrowLeft, Terminal } from 'lucide-astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getDictionary, getLocalizedPath } from '@/i18n/utils';
+import type { Locale } from '@/i18n/types';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  title={t.meta.dashboardTitle}
+  description={t.meta.dashboardDesc}
+  canonicalPath={getLocalizedPath('/dashboard', locale)}
+>
+  <section class="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
+    <div class="sewy-panel rounded-3xl p-8 text-center sm:p-12">
+      <div class="mx-auto inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#9B6CFF]/25 to-[#FF5C9C]/20 text-[#62EAF2] ring-1 ring-[#9B6CFF]/40">
+        <LayoutDashboard class="h-8 w-8" aria-hidden="true" />
+      </div>
+
+      <p class="mt-5 font-mono text-xs font-semibold tracking-widest text-[#FFAA65] uppercase">
+        {t.dashboardPage.eyebrow}
+      </p>
+      <h1 class="mt-2 font-display text-3xl font-extrabold tracking-tight text-[#FFF7F0] sm:text-5xl">
+        {t.dashboardPage.title}
+      </h1>
+      <p class="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-[#C9BEDB] sm:text-base">
+        {t.dashboardPage.subtitle}
+      </p>
+
+      <div class="mt-6 inline-flex items-center gap-2 rounded-full border border-[#FFAA65]/40 bg-[#FFAA65]/12 px-4 py-1.5 text-xs font-bold text-[#FFAA65]">
+        <Clock class="h-3.5 w-3.5" aria-hidden="true" />
+        <span>{t.dashboardPage.statusBadge}</span>
+      </div>
+
+      <div class="mx-auto mt-8 max-w-xl rounded-2xl border border-[#9B6CFF]/20 bg-[#100D20]/70 p-6 text-left">
+        <h2 class="font-display text-sm font-bold tracking-wide text-[#FFF7F0] uppercase">
+          {t.dashboardPage.plannedTitle}
+        </h2>
+        <ul class="mt-4 space-y-2.5 text-sm text-[#C9BEDB]">
+          {t.dashboardPage.plannedItems.map((item) => (
+            <li class="flex items-start gap-2.5">
+              <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#62EAF2]" aria-hidden="true"></span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <a
+          href={getLocalizedPath('/', locale)}
+          class="btn-secondary inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold"
+        >
+          <ArrowLeft class="h-4 w-4" aria-hidden="true" />
+          <span>{t.dashboardPage.backHome}</span>
+        </a>
+        <a
+          href={getLocalizedPath('/commands', locale)}
+          class="btn-primary inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold"
+        >
+          <Terminal class="h-4 w-4" aria-hidden="true" />
+          <span>{t.dashboardPage.exploreCommands}</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

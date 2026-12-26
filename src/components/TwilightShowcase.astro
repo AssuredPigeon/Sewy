@@ -1,0 +1,152 @@
+---
+import { Picture } from 'astro:assets';
+import { Pause, Play } from 'lucide-astro';
+import bannerImg from '@/assets/sewy-banner.png';
+import { getDictionary } from '@/i18n/utils';
+import type { Locale } from '@/i18n/types';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+---
+
+<figure class="mx-auto w-full max-w-[680px]" data-twilight-showcase>
+  <div class="relative aspect-[680/240] w-full overflow-hidden rounded-2xl border border-[#9B6CFF]/35 bg-[#100D20] shadow-2xl shadow-[#9B6CFF]/15">
+    <!-- Static high-res fallback shown for reduced-motion or when paused -->
+    <div data-showcase-static class="h-full w-full">
+      <Picture
+        src={bannerImg}
+        alt={t.hero.bannerAlt}
+        widths={[680]}
+        sizes="(max-width: 680px) 100vw, 680px"
+        formats={['avif', 'webp']}
+        class="h-full w-full object-cover"
+        loading="lazy"
+      />
+    </div>
+
+    <!-- Silent optimized video loaded lazily ONLY when motion is allowed -->
+    <video
+      data-showcase-video
+      class="hidden h-full w-full object-cover"
+      width="680"
+      height="240"
+      loop
+      muted
+      playsinline
+      preload="none"
+      poster="/media/sewy-banner-poster.webp"
+      aria-label={t.about.showcaseCaption}
+    >
+      <source data-src="/media/sewy-crepusculo.mp4" type="video/mp4" />
+      <source data-src="/media/sewy-crepusculo.webm" type="video/webm" />
+    </video>
+
+    <button
+      type="button"
+      data-showcase-toggle
+      class="hidden absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-full border border-[#FFF7F0]/25 bg-[#100D20]/85 px-2 py-1 text-[10px] font-semibold text-[#FFF7F0] transition-colors hover:border-[#62EAF2] hover:text-[#62EAF2] sm:right-3 sm:bottom-3 sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-[11px]"
+      data-pause-label={t.about.pauseAnim}
+      data-play-label={t.about.playAnim}
+      aria-label={t.about.pauseAnim}
+    >
+      <Pause data-showcase-icon-pause class="h-3 w-3" aria-hidden="true" />
+      <Play data-showcase-icon-play class="hidden h-3 w-3" aria-hidden="true" />
+      <span data-showcase-toggle-text>{t.about.pauseAnim}</span>
+    </button>
+  </div>
+  <figcaption class="mt-2.5 text-center text-xs text-[#C9BEDB]/85">
+    <span>{t.about.showcaseCaption}</span>
+    <span data-reduced-note class="mt-1 hidden text-[#FFAA65]">{t.about.reducedMotionNote}</span>
+  </figcaption>
+</figure>
+
+<script>
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-twilight-showcase]').forEach((root) => {
+    const video = root.querySelector<HTMLVideoElement>('[data-showcase-video]');
+    const staticEl = root.querySelector<HTMLElement>('[data-showcase-static]');
+    const toggleBtn = root.querySelector<HTMLButtonElement>('[data-showcase-toggle]');
+    const toggleText = root.querySelector<HTMLElement>('[data-showcase-toggle-text]');
+    const pauseIcon = root.querySelector<SVGElement>('[data-showcase-icon-pause]');
+    const playIcon = root.querySelector<SVGElement>('[data-showcase-icon-play]');
+    const reducedNote = root.querySelector<HTMLElement>('[data-reduced-note]');
+
+    if (!video || !staticEl || !toggleBtn) return;
+
+    if (prefersReduced) {
+      reducedNote?.classList.remove('hidden');
+      reducedNote?.classList.add('block');
+      return;
+    }
+
+    let initialized = false;
+    let isPlaying = false;
+
+    const updateButton = () => {
+      const label = isPlaying
+        ? (toggleBtn.dataset.pauseLabel ?? 'Pause animation')
+        : (toggleBtn.dataset.playLabel ?? 'Resume animation');
+      toggleBtn.setAttribute('aria-label', label);
+      if (toggleText) toggleText.textContent = label;
+      pauseIcon?.classList.toggle('hidden', !isPlaying);
+      playIcon?.classList.toggle('hidden', isPlaying);
+    };
+
+    const startLazyVideo = () => {
+      if (initialized) return;
+      initialized = true;
+      video.querySelectorAll<HTMLSourceElement>('source[data-src]').forEach((source) => {
+        if (source.dataset.src) {
+          source.src = source.dataset.src;
+          source.removeAttribute('data-src');
+        }
+      });
+      video.load();
+      video
+        .play()
+        .then(() => {
+          staticEl.classList.add('hidden');
+          video.classList.remove('hidden');
+          toggleBtn.classList.remove('hidden');
+          isPlaying = true;
+          updateButton();
+        })
+        .catch(() => {
+          // Autoplay blocked or codec unsupported: keep crisp static banner.
+          staticEl.classList.remove('hidden');
+          video.classList.add('hidden');
+        });
+    };
+
+    toggleBtn.addEventListener('click', () => {
+      if (isPlaying) {
+        video.pause();
+        isPlaying = false;
+      } else {
+        video.play().catch(() => {});
+        isPlaying = true;
+      }
+      updateButton();
+    });
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            startLazyVideo();
+            io.disconnect();
+          }
+        },
+        { rootMargin: '120px 0px' },
+      );
+      io.observe(root);
+    } else {
+      startLazyVideo();
+    }
+  });
+</script>

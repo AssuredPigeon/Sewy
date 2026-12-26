@@ -1,0 +1,204 @@
+---
+import { Image } from 'astro:assets';
+import { AlertTriangle } from 'lucide-astro';
+import avatarImg from '@/assets/sewy-avatar.png';
+import { BOT_VERSION, SHOW_LEGAL_DRAFTS } from '@/config/site';
+import { getDictionary, getLocalizedPath } from '@/i18n/utils';
+import type { Locale } from '@/i18n/types';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+const homeHref = getLocalizedPath('/', locale);
+const legalStatusText =
+  locale === 'es'
+    ? 'Política de Privacidad y Términos del Servicio: en revisión, pendientes de publicación.'
+    : 'Privacy Policy & Terms of Service: under review, pending publication.';
+---
+
+<footer class="mt-20 border-t border-[#9B6CFF]/20 bg-[#0C0919]">
+  <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+    <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+      <!-- Brand column -->
+      <div class="md:col-span-1">
+        <a href={homeHref} data-i18n-href="home" class="inline-flex items-center gap-2.5">
+          <Image
+            src={avatarImg}
+            alt={t.hero.avatarAlt}
+            width={64}
+            height={64}
+            format="webp"
+            quality={80}
+            class="h-8 w-8 rounded-full object-cover ring-2 ring-[#9B6CFF]/50"
+            loading="lazy"
+          />
+          <span class="font-display text-lg font-bold text-[#FFF7F0]">Sewy</span>
+          <span class="shrink-0 whitespace-nowrap rounded-full border border-[#FFAA65]/40 bg-[#FFAA65]/15 px-2 py-0.5 text-[10px] font-bold text-[#FFAA65] uppercase">
+            {BOT_VERSION}
+          </span>
+        </a>
+        <p data-i18n-footer="tagline" class="mt-3 text-sm leading-relaxed text-[#C9BEDB]">
+          {t.footer.tagline}
+        </p>
+        <p class="mt-3 flex items-start gap-2 rounded-lg border border-[#FFAA65]/25 bg-[#FFAA65]/8 p-2.5 text-xs leading-relaxed text-[#FFAA65]">
+          <AlertTriangle class="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span data-i18n-footer="betaNotice">{t.footer.betaNotice}</span>
+        </p>
+      </div>
+
+      <!-- Product links -->
+      <div>
+        <h2
+          data-i18n-footer="productCol"
+          class="font-display text-xs font-bold tracking-wider text-[#FFF7F0] uppercase"
+        >
+          {t.footer.productCol}
+        </h2>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          <li>
+            <a
+              href={homeHref}
+              data-i18n-href="home"
+              data-i18n-nav="home"
+              class="text-[#C9BEDB] transition-colors hover:text-[#62EAF2]"
+            >
+              {t.nav.home}
+            </a>
+          </li>
+          <li>
+            <a
+              href={getLocalizedPath('/commands', locale)}
+              data-i18n-href="commands"
+              data-i18n-footer="commands"
+              class="text-[#C9BEDB] transition-colors hover:text-[#62EAF2]"
+            >
+              {t.footer.commands}
+            </a>
+          </li>
+          <li>
+            <a
+              href={getLocalizedPath('/dashboard', locale)}
+              data-i18n-href="dashboard"
+              data-i18n-footer="dashboard"
+              class="text-[#C9BEDB] transition-colors hover:text-[#62EAF2]"
+            >
+              {t.footer.dashboard}
+            </a>
+          </li>
+          <li>
+            <a
+              href={getLocalizedPath('/invite', locale)}
+              data-i18n-href="invite"
+              data-i18n-footer="invite"
+              class="text-[#FF5C9C] transition-colors hover:text-[#FFAA65]"
+            >
+              {t.footer.invite}
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Resources links (no public source-code/repository links) -->
+      <div>
+        <h2
+          data-i18n-footer="resourcesCol"
+          class="font-display text-xs font-bold tracking-wider text-[#FFF7F0] uppercase"
+        >
+          {t.footer.resourcesCol}
+        </h2>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          <li>
+            <a
+              href={getLocalizedPath('/changelog', locale)}
+              data-i18n-href="updates"
+              data-i18n-footer="changelog"
+              class="text-[#C9BEDB] transition-colors hover:text-[#62EAF2]"
+            >
+              {t.footer.changelog}
+            </a>
+          </li>
+          <li>
+            <a
+              href={`${homeHref}#quickstart`}
+              data-i18n-href="quickstart"
+              data-i18n-footer="quickstart"
+              class="text-[#C9BEDB] transition-colors hover:text-[#62EAF2]"
+            >
+              {t.footer.quickstart}
+            </a>
+          </li>
+          <li>
+            <a
+              href={`${homeHref}#faq`}
+              data-i18n-href="faq"
+              data-i18n-footer="faq"
+              class="text-[#C9BEDB] transition-colors hover:text-[#62EAF2]"
+            >
+              {t.footer.faq}
+            </a>
+          </li>
+          <li>
+            <a
+              href={getLocalizedPath('/discord', locale)}
+              data-i18n-href="discord"
+              data-i18n-footer="community"
+              class="text-[#62EAF2] transition-colors hover:text-[#FFAA65]"
+            >
+              {t.footer.community}
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Legal status (drafts hidden in production builds) -->
+      <div>
+        <h2 class="font-display text-xs font-bold tracking-wider text-[#FFF7F0] uppercase">
+          {SHOW_LEGAL_DRAFTS ? t.footer.legalCol : 'Legal'}
+        </h2>
+        {SHOW_LEGAL_DRAFTS ? (
+          <ul class="mt-4 space-y-2.5 text-sm">
+            <li>
+              <a
+                href={getLocalizedPath('/privacy', locale)}
+                data-i18n-href="privacy"
+                class="inline-flex items-center gap-2 text-[#C9BEDB] transition-colors hover:text-[#62EAF2]"
+              >
+                <span data-i18n-footer="privacy">{t.footer.privacy}</span>
+                <span class="rounded border border-[#FFAA65]/35 px-1.5 py-0.5 text-[10px] font-semibold text-[#FFAA65]">
+                  {t.footer.draftTag}
+                </span>
+              </a>
+            </li>
+            <li>
+              <a
+                href={getLocalizedPath('/terms', locale)}
+                data-i18n-href="terms"
+                class="inline-flex items-center gap-2 text-[#C9BEDB] transition-colors hover:text-[#62EAF2]"
+              >
+                <span data-i18n-footer="terms">{t.footer.terms}</span>
+                <span class="rounded border border-[#FFAA65]/35 px-1.5 py-0.5 text-[10px] font-semibold text-[#FFAA65]">
+                  {t.footer.draftTag}
+                </span>
+              </a>
+            </li>
+          </ul>
+        ) : (
+          <p
+            data-i18n-footer="legalStatus"
+            class="mt-4 rounded-xl border border-[#9B6CFF]/20 bg-[#100D20]/65 p-3 text-xs leading-relaxed text-[#C9BEDB]"
+          >
+            {legalStatusText}
+          </p>
+        )}
+      </div>
+    </div>
+
+    <div class="mt-10 flex flex-col items-start justify-between gap-3 border-t border-[#9B6CFF]/15 pt-6 text-xs text-[#C9BEDB]/80 sm:flex-row sm:items-center">
+      <p data-i18n-footer="copyright">{t.footer.copyright}</p>
+      <p class="font-mono text-[11px] text-[#9B6CFF]">Sewy · Beta</p>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,403 @@
+---
+import {
+  Play,
+  Pause,
+  SkipBack,
+  SkipForward,
+  Volume2,
+  Mic,
+  ListMusic,
+  Radio,
+} from 'lucide-astro';
+import { getDictionary } from '@/i18n/utils';
+import type { Locale } from '@/i18n/types';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+const initialTrack = t.player.tracks[0]!;
+const eqBars = [
+  { dur: '0.92s', delay: '-0.1s', color: '#62EAF2' },
+  { dur: '1.15s', delay: '-0.4s', color: '#62EAF2' },
+  { dur: '0.82s', delay: '-0.25s', color: '#9B6CFF' },
+  { dur: '1.28s', delay: '-0.7s', color: '#9B6CFF' },
+  { dur: '0.96s', delay: '-0.15s', color: '#FF5C9C' },
+  { dur: '1.08s', delay: '-0.55s', color: '#FF5C9C' },
+  { dur: '0.78s', delay: '-0.3s', color: '#FFAA65' },
+  { dur: '1.22s', delay: '-0.6s', color: '#FFAA65' },
+  { dur: '0.88s', delay: '-0.2s', color: '#FF5C9C' },
+  { dur: '1.12s', delay: '-0.45s', color: '#FF5C9C' },
+  { dur: '0.95s', delay: '-0.35s', color: '#9B6CFF' },
+  { dur: '1.3s', delay: '-0.8s', color: '#9B6CFF' },
+  { dur: '0.84s', delay: '-0.12s', color: '#62EAF2' },
+  { dur: '1.06s', delay: '-0.5s', color: '#62EAF2' },
+  { dur: '0.9s', delay: '-0.28s', color: '#FFAA65' },
+  { dur: '1.18s', delay: '-0.65s', color: '#FF5C9C' },
+];
+
+const formatTime = (sec: number) => {
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
+};
+---
+
+<section
+  id="player-demo"
+  class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8"
+  aria-labelledby="player-heading"
+>
+  <div class="reveal mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+    <div>
+      <p class="font-mono text-xs font-semibold tracking-widest text-[#62EAF2] uppercase">
+        {t.player.eyebrow}
+      </p>
+      <h2 id="player-heading" class="mt-2 text-3xl font-bold tracking-tight text-[#FFF7F0] sm:text-4xl">
+        {t.player.title}
+      </h2>
+      <p class="mt-3 max-w-2xl text-base leading-relaxed text-[#C9BEDB]">
+        {t.player.subtitle}
+      </p>
+    </div>
+    <span class="inline-flex w-fit items-center gap-2 rounded-2xl border border-[#62EAF2]/30 bg-[#62EAF2]/10 px-3.5 py-1.5 text-xs leading-snug font-semibold text-[#62EAF2] sm:rounded-full">
+      <Radio class="h-3.5 w-3.5" aria-hidden="true" />
+      <span>{t.player.demoBadge}</span>
+    </span>
+  </div>
+
+  <div
+    class="sewy-panel reveal overflow-hidden rounded-3xl p-5 sm:p-8"
+    data-player-root
+    data-playing="false"
+    data-tracks={JSON.stringify(t.player.tracks)}
+    data-label-play={t.player.playLabel}
+    data-label-pause={t.player.pauseLabel}
+    data-label-playing={t.player.playingLabel}
+    data-label-paused={t.player.pausedLabel}
+  >
+    <div class="grid gap-8 lg:grid-cols-12">
+      <!-- Left: DJ Console Deck -->
+      <div class="flex flex-col justify-between gap-6 lg:col-span-7">
+        <!-- Deck header -->
+        <div class="flex items-start justify-between gap-4">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 text-xs font-semibold text-[#FFAA65]">
+              <span
+                class="inline-block h-2 w-2 rounded-full bg-[#FFAA65]"
+                data-status-dot
+                aria-hidden="true"
+              ></span>
+              <span data-status-text>{t.player.pausedLabel}</span>
+              <span class="text-[#C9BEDB]/50">·</span>
+              <span data-track-mood class="font-mono text-[#C9BEDB]">{initialTrack.mood}</span>
+            </div>
+            <h3
+              data-track-title
+              class="mt-2 truncate font-display text-2xl font-bold text-[#FFF7F0] sm:text-3xl"
+            >
+              {initialTrack.title}
+            </h3>
+            <p data-track-artist class="mt-0.5 text-sm text-[#C9BEDB]">{initialTrack.artist}</p>
+          </div>
+          <!-- Vinyl disc decorative element -->
+          <div
+            class="hidden h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-[#9B6CFF]/50 bg-[#100D20] sm:flex"
+            aria-hidden="true"
+          >
+            <div class="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-[#FF5C9C] to-[#9B6CFF]">
+              <div class="h-2 w-2 rounded-full bg-[#100D20]"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Animated 16-bar Equalizer -->
+        <div
+          class="flex h-28 items-end justify-between gap-1.5 rounded-2xl border border-[#9B6CFF]/20 bg-[#100D20]/80 px-4 py-4 sm:gap-2"
+          aria-hidden="true"
+        >
+          {eqBars.map((bar) => (
+            <span
+              class="eq-bar w-full rounded-full"
+              style={`height: 100%; background: linear-gradient(180deg, ${bar.color} 0%, rgba(155,108,255,0.28) 100%); --eq-dur: ${bar.dur}; --eq-delay: ${bar.delay};`}
+            />
+          ))}
+        </div>
+
+        <!-- Progress bar -->
+        <div>
+          <label for="demo-progress" class="sr-only">{t.player.progressLabel}</label>
+          <input
+            id="demo-progress"
+            data-progress-input
+            type="range"
+            min="0"
+            max={initialTrack.durationSec}
+            value="42"
+            class="sewy-range w-full"
+          />
+          <div class="mt-2 flex items-center justify-between font-mono text-xs text-[#C9BEDB]">
+            <span data-time-current>0:42</span>
+            <span data-time-total>{formatTime(initialTrack.durationSec)}</span>
+          </div>
+        </div>
+
+        <!-- Controls row -->
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <button
+              type="button"
+              data-btn-prev
+              class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#9B6CFF]/35 bg-[#231B42] text-[#FFF7F0] transition-colors hover:border-[#62EAF2] hover:text-[#62EAF2]"
+              aria-label={t.player.prevLabel}
+            >
+              <SkipBack class="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              data-btn-toggle
+              class="btn-primary inline-flex h-13 w-13 items-center justify-center rounded-full"
+              aria-label={t.player.playLabel}
+              aria-pressed="false"
+            >
+              <Play data-icon-play class="ml-0.5 h-5 w-5" aria-hidden="true" />
+              <Pause data-icon-pause class="hidden h-5 w-5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              data-btn-next
+              class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#9B6CFF]/35 bg-[#231B42] text-[#FFF7F0] transition-colors hover:border-[#62EAF2] hover:text-[#62EAF2]"
+              aria-label={t.player.nextLabel}
+            >
+              <SkipForward class="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <Volume2 class="h-4 w-4 text-[#62EAF2]" aria-hidden="true" />
+            <label for="demo-volume" class="sr-only">{t.player.volumeLabel}</label>
+            <input
+              id="demo-volume"
+              data-volume-input
+              type="range"
+              min="0"
+              max="100"
+              value="75"
+              class="sewy-range w-24 sm:w-28"
+            />
+            <span data-volume-value class="w-9 text-right font-mono text-xs text-[#C9BEDB]">75%</span>
+          </div>
+        </div>
+
+        <!-- Voice command cue -->
+        <div class="rounded-2xl border border-[#FF5C9C]/25 bg-[#100D20]/70 p-4">
+          <div class="flex items-center gap-2 text-xs font-semibold text-[#FF5C9C]">
+            <Mic class="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{t.player.voicePreviewTitle}</span>
+          </div>
+          <p class="mt-1 text-xs text-[#C9BEDB]">{t.player.voicePreviewSubtitle}</p>
+          <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#1B1533] px-3 py-2 font-mono text-xs">
+            <span data-voice-phrase class="text-[#FFF7F0]">{initialTrack.voicePhrase}</span>
+            <span class="inline-flex items-center gap-1.5 text-[#62EAF2]">
+              <span class="text-[#C9BEDB]/60">{t.player.voiceCueLabel}:</span>
+              <code data-voice-intent class="rounded bg-[#62EAF2]/15 px-1.5 py-0.5 font-semibold">
+                {initialTrack.intent}
+              </code>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Queue -->
+      <div class="flex flex-col rounded-2xl border border-[#9B6CFF]/20 bg-[#100D20]/65 p-4 lg:col-span-5">
+        <div class="mb-3 flex items-center justify-between px-2">
+          <h3 class="inline-flex items-center gap-2 font-display text-sm font-bold text-[#FFF7F0]">
+            <ListMusic class="h-4 w-4 text-[#9B6CFF]" aria-hidden="true" />
+            <span>{t.player.queueTitle}</span>
+          </h3>
+          <span class="font-mono text-[11px] text-[#C9BEDB]">
+            {t.player.tracks.length} tracks
+          </span>
+        </div>
+        <ul class="flex flex-1 flex-col gap-2" role="list">
+          {t.player.tracks.map((track, idx) => (
+            <li>
+              <button
+                type="button"
+                data-queue-index={idx}
+                class={`flex w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors ${
+                  idx === 0
+                    ? 'border-[#62EAF2]/55 bg-[#231B42] text-[#FFF7F0]'
+                    : 'border-transparent bg-[#1B1533]/60 text-[#C9BEDB] hover:border-[#9B6CFF]/35 hover:text-[#FFF7F0]'
+                }`}
+              >
+                <div class="min-w-0">
+                  <p class="truncate text-sm font-semibold">{track.title}</p>
+                  <p class="truncate text-xs text-[#C9BEDB]/80">
+                    {track.artist} · {track.mood}
+                  </p>
+                </div>
+                <span class="shrink-0 font-mono text-xs text-[#C9BEDB]">
+                  {formatTime(track.durationSec)}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  interface DemoTrack {
+    id: string;
+    title: string;
+    artist: string;
+    durationSec: number;
+    mood: string;
+    voicePhrase: string;
+    intent: string;
+  }
+
+  const formatTime = (sec: number): string => {
+    const clamped = Math.max(0, Math.floor(sec));
+    const m = Math.floor(clamped / 60);
+    const s = clamped % 60;
+    return `${m}:${String(s).padStart(2, '0')}`;
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-player-root]').forEach((root) => {
+    const rawTracks = root.dataset.tracks ?? '[]';
+    const tracks: DemoTrack[] = JSON.parse(rawTracks);
+    if (tracks.length === 0) return;
+
+    let currentIndex = 0;
+    let currentSec = 42;
+    let playing = false;
+    let timerId: number | null = null;
+
+    const titleEl = root.querySelector<HTMLElement>('[data-track-title]');
+    const artistEl = root.querySelector<HTMLElement>('[data-track-artist]');
+    const moodEl = root.querySelector<HTMLElement>('[data-track-mood]');
+    const voicePhraseEl = root.querySelector<HTMLElement>('[data-voice-phrase]');
+    const voiceIntentEl = root.querySelector<HTMLElement>('[data-voice-intent]');
+    const statusTextEl = root.querySelector<HTMLElement>('[data-status-text]');
+    const statusDotEl = root.querySelector<HTMLElement>('[data-status-dot]');
+    const progressEl = root.querySelector<HTMLInputElement>('[data-progress-input]');
+    const timeCurEl = root.querySelector<HTMLElement>('[data-time-current]');
+    const timeTotEl = root.querySelector<HTMLElement>('[data-time-total]');
+    const volumeEl = root.querySelector<HTMLInputElement>('[data-volume-input]');
+    const volumeValEl = root.querySelector<HTMLElement>('[data-volume-value]');
+    const toggleBtn = root.querySelector<HTMLButtonElement>('[data-btn-toggle]');
+    const prevBtn = root.querySelector<HTMLButtonElement>('[data-btn-prev]');
+    const nextBtn = root.querySelector<HTMLButtonElement>('[data-btn-next]');
+    const playIcon = root.querySelector<SVGElement>('[data-icon-play]');
+    const pauseIcon = root.querySelector<SVGElement>('[data-icon-pause]');
+    const queueButtons = root.querySelectorAll<HTMLButtonElement>('[data-queue-index]');
+
+    const renderTrack = () => {
+      const track = tracks[currentIndex];
+      if (!track) return;
+      if (titleEl) titleEl.textContent = track.title;
+      if (artistEl) artistEl.textContent = track.artist;
+      if (moodEl) moodEl.textContent = track.mood;
+      if (voicePhraseEl) voicePhraseEl.textContent = track.voicePhrase;
+      if (voiceIntentEl) voiceIntentEl.textContent = track.intent;
+      if (progressEl) {
+        progressEl.max = String(track.durationSec);
+        progressEl.value = String(Math.min(currentSec, track.durationSec));
+      }
+      if (timeCurEl) timeCurEl.textContent = formatTime(currentSec);
+      if (timeTotEl) timeTotEl.textContent = formatTime(track.durationSec);
+
+      queueButtons.forEach((btn, idx) => {
+        const active = idx === currentIndex;
+        btn.classList.toggle('border-[#62EAF2]/55', active);
+        btn.classList.toggle('bg-[#231B42]', active);
+        btn.classList.toggle('text-[#FFF7F0]', active);
+        btn.classList.toggle('border-transparent', !active);
+        btn.classList.toggle('bg-[#1B1533]/60', !active);
+        btn.classList.toggle('text-[#C9BEDB]', !active);
+      });
+    };
+
+    const setPlaying = (nextState: boolean) => {
+      playing = nextState;
+      root.dataset.playing = String(playing);
+      if (toggleBtn) {
+        toggleBtn.setAttribute('aria-pressed', String(playing));
+        toggleBtn.setAttribute(
+          'aria-label',
+          playing ? (root.dataset.labelPause ?? 'Pause') : (root.dataset.labelPlay ?? 'Play'),
+        );
+      }
+      playIcon?.classList.toggle('hidden', playing);
+      pauseIcon?.classList.toggle('hidden', !playing);
+      if (statusTextEl) {
+        statusTextEl.textContent = playing
+          ? (root.dataset.labelPlaying ?? 'Active')
+          : (root.dataset.labelPaused ?? 'Paused');
+      }
+      if (statusDotEl) {
+        statusDotEl.classList.toggle('bg-[#62EAF2]', playing);
+        statusDotEl.classList.toggle('bg-[#FFAA65]', !playing);
+      }
+
+      if (timerId !== null) {
+        window.clearInterval(timerId);
+        timerId = null;
+      }
+
+      if (playing) {
+        timerId = window.setInterval(() => {
+          const track = tracks[currentIndex];
+          if (!track) return;
+          currentSec += 1;
+          if (currentSec >= track.durationSec) {
+            currentIndex = (currentIndex + 1) % tracks.length;
+            currentSec = 0;
+            renderTrack();
+          } else {
+            if (progressEl) progressEl.value = String(currentSec);
+            if (timeCurEl) timeCurEl.textContent = formatTime(currentSec);
+          }
+        }, 1000);
+      }
+    };
+
+    toggleBtn?.addEventListener('click', () => setPlaying(!playing));
+    prevBtn?.addEventListener('click', () => {
+      currentIndex = (currentIndex - 1 + tracks.length) % tracks.length;
+      currentSec = 0;
+      renderTrack();
+    });
+    nextBtn?.addEventListener('click', () => {
+      currentIndex = (currentIndex + 1) % tracks.length;
+      currentSec = 0;
+      renderTrack();
+    });
+    progressEl?.addEventListener('input', () => {
+      currentSec = Number(progressEl.value);
+      if (timeCurEl) timeCurEl.textContent = formatTime(currentSec);
+    });
+    volumeEl?.addEventListener('input', () => {
+      if (volumeValEl) volumeValEl.textContent = `${volumeEl.value}%`;
+    });
+    queueButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.queueIndex ?? '0');
+        if (!Number.isNaN(idx) && idx >= 0 && idx < tracks.length) {
+          currentIndex = idx;
+          currentSec = 0;
+          renderTrack();
+          setPlaying(true);
+        }
+      });
+    });
+
+    renderTrack();
+  });
+</script>
